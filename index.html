@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@600;700&family=Patrick+Hand&display=swap">
 <style>
 :root{
   --paper:#FAF8F2; --ink:#2F2F2D; --soft:#62625E; --line:#2F2F2D;
@@ -21,7 +21,37 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:16px}
-body{min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+body{min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+nav.tabs{display:none !important}
+.topbar{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:6px 8px 0;background:var(--paper)}
+.topbar[hidden]{display:none}
+.topbar button{min-width:48px;min-height:48px;border:2px solid var(--line);border-radius:var(--sk);background:var(--paper);display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;padding:0 12px}
+.dock{bottom:calc(10px + env(safe-area-inset-bottom)) !important}
+.homebar{display:flex;justify-content:flex-end;padding:8px 8px 0}
+.walls{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.walls::-webkit-scrollbar{display:none}
+.wall{flex:0 0 100%;scroll-snap-align:start;padding:0 12px}
+.wallhead{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--title);font-size:30px;padding:0 6px 4px}
+.wallhead span{font-family:var(--hand);font-size:14px;color:var(--soft)}
+.room{position:relative;height:min(124vw,540px);border:2.5px solid var(--line);border-radius:var(--sk);overflow:hidden}
+.room::after{content:'';position:absolute;left:0;right:0;top:55%;border-top:2px solid var(--line);pointer-events:none}
+.desk{position:absolute;left:3%;right:3%;top:88%;height:3%;border:2px solid var(--line);border-radius:2px}
+.obj{position:absolute;border:0;background:none;padding:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--hand)}
+.obj svg{width:100%;height:auto;display:block}
+.desk.short{right:34%}
+.obj .lbl{font-size:15px;line-height:1.1;background:var(--paper);padding:0 4px;border-bottom:1.5px dashed var(--soft)}
+.obj:active{transform:translate(1px,2px)}
+.obj .nextp{position:absolute;left:4%;top:56%;transform:translateY(-50%);background:var(--paper);font-size:14px;line-height:1.15;text-align:left;padding:2px 8px}
+.obj .nextp small{font-size:12px;color:var(--soft)}
+.obj .badge{position:absolute;top:-6px;right:-4px;background:var(--hl);border:1.5px solid var(--line);border-radius:10px 3px 12px 4px;font-size:12px;padding:0 6px}
+.dots{display:flex;justify-content:center;gap:8px;padding:10px}
+.dots i{width:10px;height:10px;border:1.5px solid var(--line);border-radius:50%}
+.dots i.on{background:var(--ink)}
+.journal{position:relative;margin:6px 8px 0 12px;padding-right:58px}
+.page{border:2.5px solid var(--line);border-radius:6px 2px 6px 2px;padding:16px 16px 20px 26px;min-height:80vh;background-image:linear-gradient(90deg,transparent 16px,rgba(47,47,45,.25) 16px,rgba(47,47,45,.25) 17.5px,transparent 17.5px)}
+.jtabs{position:absolute;right:0;top:18px;display:flex;flex-direction:column;gap:6px}
+.jtabs button{width:60px;min-height:48px;border:2px solid var(--line);border-left:0;border-radius:0 12px 4px 0;background:var(--hatch),var(--paper);font-size:13px;padding:2px}
+.page .card{width:100%;text-align:left}
 button,input,textarea{font-family:var(--hand);color:var(--ink)}
 button{cursor:pointer}
 a{color:var(--ink)}
@@ -65,7 +95,7 @@ audio{width:100%}
 .big{flex:1;min-height:56px;border:2.5px solid var(--line);border-radius:var(--sk);background:var(--paper);font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
 .big.primary{background:var(--hatch),var(--paper);box-shadow:3px 4px 0 rgba(47,47,45,.18)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:2px solid var(--line);display:flex;z-index:5}
-nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;color:var(--soft)}
+nav.tabs button{flex:1;min-width:0;font-size:13px !important;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;color:var(--soft)}
 nav.tabs button.on{color:var(--ink);font-weight:700}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sheet{position:fixed;inset:0;background:var(--paper);overflow-y:auto;z-index:10;display:none}
@@ -106,11 +136,48 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
 .loadmore{margin:6px 16px 0;width:calc(100% - 32px)}
 .spk{font-size:15px;line-height:1.45}
 .spk .hit{background:var(--hl)}
+.ar{font-family:'Amiri','Noto Naskh Arabic','Scheherazade New',serif;font-size:27px;line-height:2.1;direction:rtl;text-align:right;color:var(--ink)}
+.ar.sm{font-size:24px}
+.lat{font-style:italic;line-height:1.5;color:var(--ink)}
+details.arti summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:32px;display:flex;align-items:center}
+details.arti p{margin:6px 0 0;line-height:1.5}
+.cnt{display:flex;align-items:center;gap:14px}
+.tap{width:96px;height:96px;flex-shrink:0;border:2.5px solid var(--line);border-radius:50% 46% 52% 48% / 48% 52% 46% 50%;background:var(--paper);font-family:var(--title);font-size:30px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:3px 4px 0 rgba(47,47,45,.18);touch-action:manipulation}
+.tap small{font-family:var(--hand);font-size:13px;color:var(--soft)}
+.tap:active{transform:translate(2px,2px);box-shadow:1px 2px 0 rgba(47,47,45,.18)}
+.card.done{border-style:dashed}
+.card.done .tap{background:var(--hatch),var(--paper)}
+.dzbar{padding:0 20px 10px;font-size:15px}
 .spk .miss{text-decoration:underline wavy;text-decoration-color:var(--soft)}
 </style>
 </head>
 <body>
+<div class="topbar" id="topbar" hidden>
+  <button id="btnBack" aria-label="Kembali"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Kembali</button>
+  <button id="btnHome" aria-label="Beranda"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+</div>
 <div class="wrap">
+
+<!-- BERANDA -->
+<section id="v-home" class="view"><div id="homeBody"></div></section>
+
+<!-- JADWAL SHALAT -->
+<section id="v-shalat" class="view">
+  <header class="top"><div class="brand">QUIET ROOM</div><h1>Jadwal shalat</h1></header>
+  <div class="list" id="shBody"></div>
+</section>
+
+<!-- PIKIRAN / BRAIN DUMP -->
+<section id="v-pikiran" class="view">
+  <header class="top"><div class="brand">QUIET ROOM</div><h1>Pikiran</h1><div class="sub">Tuang dulu, pilah kemudian.</div></header>
+  <div class="list" id="pikBody"></div>
+</section>
+
+<!-- PENGATURAN -->
+<section id="v-set" class="view">
+  <header class="top"><div class="brand">QUIET ROOM</div><h1>Pengaturan</h1></header>
+  <div class="list" id="setBody"></div>
+</section>
 
 <!-- FEED BELAJAR -->
 <section id="v-feed" class="view on">
@@ -124,12 +191,47 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
   <div class="sentinel" id="sentinel"></div>
 </section>
 
+<!-- QURAN -->
+<section id="v-quran" class="view">
+  <header class="top">
+    <div class="brand">QUIET ROOM</div>
+    <h1>Al-Qur'an</h1>
+    <div class="sub">Baca, dengarkan, renungkan, hafalkan.</div>
+  </header>
+  <div class="list" id="qBody"></div>
+</section>
+
+<!-- KAJIAN -->
+<section id="v-kajian" class="view">
+  <header class="top">
+    <div class="brand">QUIET ROOM</div>
+    <h1>Kajian</h1>
+    <div class="sub">Hadits dan sirah Nabi ﷺ, sedikit demi sedikit.</div>
+  </header>
+  <div class="hscroll" id="kTabs"></div>
+  <div class="list" id="kBody"></div>
+</section>
+
+<!-- DZIKIR -->
+<section id="v-dzikir" class="view">
+  <header class="top">
+    <div class="brand">QUIET ROOM</div>
+    <h1>Dzikir &amp; doa</h1>
+    <div class="sub">Ketuk lingkaran setiap selesai satu bacaan.</div>
+  </header>
+  <div class="hscroll" id="dzTabs"></div>
+  <div class="dzbar" id="dzBar"></div>
+  <div class="list" id="dzList"></div>
+  <div class="hint" style="padding:16px 20px 0">Teks Arab diketik ulang dan artinya terjemahan bebas, bukan terjemahan resmi. Cocokkan dengan mushaf atau buku dzikir yang kamu percaya; kalau menemukan perbedaan, beri tahu supaya diperbaiki.</div>
+</section>
+
 <!-- CATATAN -->
 <section id="v-notes" class="view">
   <header class="top">
     <div class="brand">QUIET ROOM</div>
     <h1>Catatanku</h1>
     <div class="sub">Pikiran dan simpananmu sendiri.</div>
+    <div class="acts" style="margin-top:8px"><button class="act" id="toProg">← Progres</button></div>
   </header>
   <div class="hscroll" id="filters"></div>
   <div class="hscroll" id="topicChipsBar" style="padding-top:0"></div>
@@ -142,6 +244,7 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
     <div class="brand">QUIET ROOM</div>
     <h1>Progres</h1>
     <div class="sub" id="progSub"></div>
+    <div class="acts" style="margin-top:8px"><button class="act pri" id="toNotes">Catatanku →</button><button class="act" data-go="set">Pengaturan</button></div>
   </header>
   <div id="progBody"></div>
 
@@ -168,8 +271,10 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
 </div>
 <nav class="tabs">
   <button id="tabFeed" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2Z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8Z"/></svg>Belajar</button>
-  <button id="tabNotes"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Catatan</button>
-  <button id="tabProg"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progres</button>
+  <button id="tabQuran"><svg class="i" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/><path d="M9 7h6M9 11h4"/></svg>Qur'an</button>
+  <button id="tabKajian"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>Kajian</button>
+  <button id="tabDzikir"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="4" r="1.6"/><circle cx="18" cy="7.5" r="1.6"/><circle cx="19.5" cy="14" r="1.6"/><circle cx="15.5" cy="19.5" r="1.6"/><circle cx="8.5" cy="19.5" r="1.6"/><circle cx="4.5" cy="14" r="1.6"/><circle cx="6" cy="7.5" r="1.6"/></svg>Dzikir</button>
+  <button id="tabProg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Saya</button>
 </nav>
 
 <!-- EDITOR -->
@@ -216,9 +321,18 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
   <div class="save"><button class="big primary" id="btnSave">Posting</button></div>
 </div>
 
+<div class="sheet" id="cbtSheet" role="dialog" aria-modal="true" aria-labelledby="cbtTitle">
+  <div class="wrap">
+    <div class="bar"><button class="iconbtn" id="cbtClose" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24" style="pointer-events:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="cbtTitle">Timbang ulang pikiran</h2><div style="width:48px"></div></div>
+    <div class="form" id="cbtBody"></div>
+  </div>
+  <div class="save"><button class="big primary" id="cbtSave">Simpan catatan</button></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="content.js"></script>
+<script src="dzikir.js"></script>
 <script>
 (function(){
 'use strict';
@@ -296,14 +410,14 @@ function nextRemote(cat){
   pool.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
   var x=pool[0];fedRemote[x.id]=1;return x;
 }
-function resetFeed(){$('feed').innerHTML='';pIdx=0;fedRemote={};recent=[];renderFeedFilters();appendCards(8)}
+function resetFeed(){$('feed').innerHTML=feedFilter==='semua'||feedFilter==='islam'?dailyCards():'';setTimeout(fillDaily,0);pIdx=0;fedRemote={};recent=[];renderFeedFilters();appendCards(8)}
 function appendCards(n){
   var pat=patternFor(),html='',made=0,guard=0;
   while(made<n&&guard<n*4){guard++;var slot=pat[pIdx%pat.length];pIdx++;var c='';
     if(slot.indexOf('r:')===0){var it=nextRemote(slot.slice(2));if(it)c=remoteCard(it);else if(feedFilter!=='semua'&&feedFilter!=='english'){break}}
     else{var p=pickBank(slot);if(p)c=bankCard(p)}
     if(c){html+=c;made++}}
-  if(!made&&!$('feed').children.length){
+  if(!made&&!$('feed').querySelector('[data-card],[data-rid]')&&!html){
     $('feed').innerHTML='<div class="empty">'+(st.script?'Belum ada bacaan baru di bagian ini. Coba lagi nanti, atau buka <b>Progres</b> untuk memuat ulang feed.':'Bagian ini butuh sumber feed. Buka <b>Progres</b> lalu tempel alamat Google Apps Script-mu.')+'</div>';return}
   if(!made&&feedFilter!=='semua'&&feedFilter!=='english'){
     if(!$('feedEnd')){$('feed').insertAdjacentHTML('beforeend','<div class="empty" id="feedEnd">Sudah habis untuk sekarang. Bacaan baru akan muncul saat sumbernya memperbarui isinya.</div>')}return}
@@ -357,6 +471,7 @@ function findRemote(id){return (remote.items||[]).filter(function(x){return x.id
 $('feed').addEventListener('click',function(e){
   var card=e.target.closest('.card');if(!card)return;var b;
   if((b=e.target.closest('[data-say]'))){say(b.dataset.say);return}
+  if((b=e.target.closest('[data-gotodz]'))){dzTab=b.dataset.gotodz;show('dzikir');return}
   if((b=e.target.closest('[data-reveal]'))){card.querySelector('.vrev').hidden=false;b.hidden=true;return}
   if((b=e.target.closest('[data-know]'))){var ok=b.dataset.know==='1';srsMark(card.dataset.card,ok);record('vocab',ok);
     card.querySelector('.vrev .acts').outerHTML='<div class="hint">'+(ok?'Bagus. Kata ini akan muncul lagi beberapa hari lagi untuk diulang.':'Tidak apa-apa. Kata ini akan muncul lagi sebentar lagi.')+'</div>';return}
@@ -439,6 +554,14 @@ $('btnScript').onclick=function(){
 function sumAns(type){var ok=0,n=0;Object.keys(st.days).forEach(function(k){var a=(st.days[k].ans||{})[type];if(a){ok+=a[0];n+=a[1]}});return [ok,n]}
 function pct(a){return a[1]?Math.round(100*a[0]/a[1])+'%':'–'}
 function updateFeedSub(){if(state.view!=='feed')return;var m=Math.floor(day().sec/60);$('feedSub').textContent='Hari ini '+m+' menit di Quiet Room. Gulir pelan-pelan, setiap kartu mengajarkan satu hal.'}
+function dzWeek(t){var n=0,now=Date.now();for(var i=0;i<7;i++){var k=todayKey(new Date(now-i*864e5));if(((st.days[k]||{}).dz||{})[t])n++}return n}
+function progExtra(){var q=QR.quranStats?QR.quranStats():null,k=QR.kajianStats?QR.kajianStats():null,s=streak();var h='';
+  if(q)h+='<div class="stat"><div class="n">'+(Math.round(1000*q.read/q.total)/10)+'%</div><div class="t">menuju khatam · '+q.read+' ayat</div></div><div class="stat"><div class="n">'+q.hafal+'</div><div class="t">ayat dihafal</div></div>';
+  if(k)h+='<div class="stat"><div class="n">'+k.shalat+'/'+k.shalatTotal+'</div><div class="t">bacaan shalat dihafal</div></div>';
+  if(k)h+='<div class="stat"><div class="n">'+k.arb+'/42</div><div class="t">Arbain dipelajari · hafal '+k.hafal+'</div></div><div class="stat"><div class="n">'+k.sir+'/'+k.sirTotal+'</div><div class="t">kisah sirah dibaca</div></div>';
+  h+='<div class="stat wide"><div class="t">Streak membaca Qur\'an</div><div class="n">'+s+' hari</div><div class="t">Target ayat per hari: <button class="act" data-qt="-5" style="min-height:32px">−5</button> <b>'+((st.quran||{}).target||20)+'</b> <button class="act" data-qt="5" style="min-height:32px">+5</button></div></div>';
+  return h}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-qt]');if(!b)return;st.quran=st.quran||{};st.quran.target=Math.max(5,((st.quran.target||20)+ +b.dataset.qt));saveState();renderProg()});
 function renderProg(){
   var start=new Date(st.start+'T00:00:00'),now=new Date(),dn=Math.floor((new Date(todayKey()+'T00:00:00')-start)/864e5)+1,left=Math.max(0,60-dn);
   $('progSub').textContent='Hari ke-'+dn+' dari 60 menuju target TOEFL ITP 550 · sisa '+left+' hari';
@@ -448,16 +571,17 @@ function renderProg(){
   var spk=Object.keys(st.days).reduce(function(s,k){var a=st.days[k].spk||[0,0];return [s[0]+a[0],s[1]+a[1]]},[0,0]);
   var bars='',max=1,days7=[];for(var i=6;i>=0;i--){var dd=new Date(now.getTime()-i*864e5),k=todayKey(dd),m=Math.floor(((st.days[k]||{}).sec||0)/60);days7.push([HARI[dd.getDay()].slice(0,3),m]);max=Math.max(max,m)}
   bars=days7.map(function(x){return '<div><small>'+x[1]+'</small><span style="height:'+Math.max(2,Math.round(56*x[1]/max))+'px"></span>'+x[0]+'</div>'}).join('');
-  $('progBody').innerHTML='<div class="stats">'+
+  $('progBody').innerHTML='<div class="stats">'+progExtra()+
    '<div class="stat"><div class="n">'+Math.floor(d.sec/60)+'</div><div class="t">menit hari ini</div></div>'+
    '<div class="stat"><div class="n">'+todayAns[1]+'</div><div class="t">soal hari ini · benar '+pct(todayAns)+'</div></div>'+
+   '<div class="stat wide"><div class="t">Dzikir hari ini</div><div style="font-size:18px;margin-top:4px">Pagi: <b>'+((d.dz||{}).pagi?'selesai':'belum')+'</b> · Petang: <b>'+((d.dz||{}).petang?'selesai':'belum')+'</b> · Setelah shalat: <b>'+((d.dz||{}).shalat||0)+'×</b></div>'+(isRajab()?'<div class="t" style="margin-top:6px">Amalan Rajab hari ini: <b>'+((d.dz||{}).rajab?'selesai':'belum')+'</b></div>':'')+'<div class="t" style="margin-top:6px">7 hari terakhir: pagi '+dzWeek('pagi')+'/7 · petang '+dzWeek('petang')+'/7</div></div>'+
    '<div class="stat wide"><div class="t">Menit per hari (7 hari terakhir)</div><div class="week">'+bars+'</div></div>'+
    '<div class="stat"><div class="n">'+pct(S)+'</div><div class="t">Structure · '+S[1]+' soal</div></div>'+
    '<div class="stat"><div class="n">'+pct(W)+'</div><div class="t">Written Expression · '+W[1]+' soal</div></div>'+
    '<div class="stat"><div class="n">'+pct(R)+'</div><div class="t">Reading · '+R[1]+' soal</div></div>'+
    '<div class="stat"><div class="n">'+(spk[0]?Math.round(spk[1]/spk[0])+'%':'–')+'</div><div class="t">Latihan bicara · '+spk[0]+' kali</div></div>'+
    '<div class="stat wide"><div class="t">Kosakata dikuasai: '+vMaster+' dari '+BANK.vocab.length+'</div><div class="meter"><i style="width:'+Math.round(100*vMaster/Math.max(1,BANK.vocab.length))+'%"></i></div></div>'+
-   '</div><div class="hint" style="padding:10px 20px 0">Persentase ini dari soal latihan di Quiet Room, bukan prediksi skor TOEFL resmi. Bagian Listening belum ada soalnya; gunakan audio VOA Learning English di feed untuk melatihnya.</div>';
+   '</div><div class="hint" style="padding:10px 20px 0">Persentase ini dari soal latihan di Quiet Room, bukan prediksi skor TOEFL resmi. Bagian Listening belum ada soalnya; gunakan audio BBC 6 Minute English di feed untuk melatihnya.</div>';
   $('inScript').value=st.script||'';remoteInfo();
   $('storageInfo').textContent=db.posts.length+' catatan dan progres belajar tersimpan di HP ini. Ekspor cadangan sesekali.';
 }
@@ -486,15 +610,136 @@ $('filters').addEventListener('click',function(e){var b=e.target.closest('[data-
 $('topicChipsBar').addEventListener('click',function(e){var b=e.target.closest('[data-tp]');if(!b)return;state.topic=state.topic===b.dataset.tp?null:b.dataset.tp;renderNotes()});
 $('notes').addEventListener('click',function(e){if(e.target.closest('[data-edit]')){openEditor(null,e.target.closest('.card').dataset.id)}});
 
+/* ================= dzikir & doa ================= */
+var DZ=window.QR_DZIKIR||{pagiPetang:[],setelahShalat:[],doa:[]};
+function hijri(){try{var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date()),o={};f.forEach(function(p){o[p.type]=p.value});return {d:+o.day,m:+o.month,y:parseInt(o.year)}}catch(e){return null}}
+function isRajab(){var h=hijri();if(h&&h.m)return h.m===7;var t=todayKey();return t>='2026-12-10'&&t<='2027-01-08'}
+var DZT=[['pagi','Pagi'],['petang','Petang'],['shalat','Setelah shalat'],['doa','Doa harian']];
+if(isRajab())DZT.unshift(['rajab','Rajab']);
+function dzDefault(){var h=new Date().getHours();return (h>=3&&h<12)?'pagi':(h>=15)?'petang':'shalat'}
+var dzTab=dzDefault();
+function dzState(){var k=todayKey();if(!st.dz||st.dz.date!==k)st.dz={date:k,pagi:{},petang:{},shalat:{},rajab:{}};if(!st.dz.rajab)st.dz.rajab={};return st.dz}
+function dzFind(id){return DZ.pagiPetang.filter(function(x){return x.id===id})[0]||{}}
+function dzItems(tab){if(tab==='pagi'||tab==='petang')return DZ.pagiPetang;if(tab==='shalat')return DZ.setelahShalat;if(tab==='rajab')return DZ.rajab||[];return DZ.doa}
+function dzText(x,tab){var b=x.ref?dzFind(x.ref):x,P=tab==='petang';
+  return {ar:(P&&b.arP)||b.ar||'',la:(P&&b.laP)||b.la||'',tr:(P&&b.trP)||b.tr||''}}
+function dzDone(tab){var d=dzState()[tab]||{};return dzItems(tab).filter(function(x){return (d[x.id]||0)>=x.n}).length}
+function renderDzikir(){
+  $('dzTabs').innerHTML=DZT.map(function(t){return '<button class="chip'+(dzTab===t[0]?' on':'')+'" data-dz="'+t[0]+'">'+t[1]+'</button>'}).join('');
+  if(dzTab==='doa'&&DOA&&DOA.items&&DOA.items.length){renderDoaApi();return}
+  var items=dzItems(dzTab),d=dzState()[dzTab]||{},counted=dzTab!=='doa';
+  if(counted){var done=dzDone(dzTab);$('dzBar').innerHTML=done+' dari '+items.length+' bacaan selesai'+(done===items.length?' · <b>Alhamdulillah, lengkap.</b>':'')+' <button class="act" style="margin-left:6px;min-height:34px" data-dzreset="1">Ulangi</button>'}
+  else $('dzBar').innerHTML=dzTab==='doa'?'<div class="hint">Daftar doa dari equran.id belum termuat (butuh internet). Sementara ini memakai daftar bawaan.</div>':'';
+  var pre='';
+  if(dzTab==='rajab'&&DZ.rajabInfo){var hj=hijri(),R=DZ.rajabInfo;
+    pre='<div class="card" style="border-style:dashed">'+head('Bulan Rajab'+(hj&&hj.m===7?' · hari ke-'+hj.d+' ('+hj.y+' H)':''),1,'')+'<div class="ar sm" lang="ar">'+esc(R.ar)+'</div><details class="arti"><summary>Arti</summary><p>'+esc(R.tr)+'</p></details><div class="meta">'+esc(R.src)+'</div><div class="hint">Tanggal hijriah dihitung dengan kalender Umm al-Qura di HP-mu; penetapan Kemenag bisa berbeda satu hari.</div></div>'}
+  $('dzList').innerHTML=pre+items.map(function(x){var t=dzText(x,dzTab),c=d[x.id]||0,ok=counted&&c>=x.n;
+    var h='<div class="card'+(ok?' done':'')+'" data-dzid="'+x.id+'"><div class="meta"><span class="tag'+(counted?'':' dash')+'">'+esc(x.t)+'</span>'+(counted?'<span>'+x.n+'×</span>':'')+'</div>';
+    h+='<div class="ar'+(t.ar.length>200?' sm':'')+'" lang="ar">'+esc(t.ar)+'</div>';
+    h+='<div class="lat">'+esc(t.la)+'</div>';
+    h+='<details class="arti"><summary>Arti</summary><p>'+esc(t.tr)+'</p></details>';
+    h+='<div class="meta">'+esc(x.src||'')+'</div>';
+    if(DOA&&DOA.items){var mt=doaMatch(t.ar);h+='<div class="meta">'+(mt?'<span class="mark">cocok dengan equran.id</span> <span>'+esc(mt.nama)+'</span>':'<span>Belum ditemukan padanannya di data equran.id; cocokkan dengan buku pegangan.</span>')+'</div>'}
+    if(x.note)h+='<div class="expl" style="font-size:14px">'+esc(x.note)+'</div>';
+    if(counted)h+='<div class="cnt"><button class="tap" data-tap="1" aria-label="Hitung bacaan '+esc(x.t)+'">'+(ok?'✓':c)+'<small>'+(ok?'selesai':'dari '+x.n)+'</small></button><span class="hint">'+(ok?'Selesai. Lanjut ke bacaan berikutnya.':'Ketuk setiap selesai membaca satu kali.')+'</span></div>';
+    return h+'</div>'}).join('');
+}
+$('dzTabs').addEventListener('click',function(e){var b=e.target.closest('[data-dz]');if(!b)return;dzTab=b.dataset.dz;renderDzikir();window.scrollTo(0,0)});
+$('dzBar').addEventListener('click',function(e){if(!e.target.closest('[data-dzreset]'))return;if(!confirm('Mulai hitungan bagian ini dari awal?'))return;dzState()[dzTab]={};saveState();renderDzikir()});
+$('dzList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tap]');if(!b)return;var card=b.closest('.card'),id=card.dataset.dzid;
+  var x=dzItems(dzTab).filter(function(y){return y.id===id})[0];if(!x)return;
+  var s=dzState(),d=s[dzTab]=s[dzTab]||{};if((d[id]||0)>=x.n)return;
+  d[id]=(d[id]||0)+1;if(navigator.vibrate)navigator.vibrate(d[id]>=x.n?[30,60,30]:12);
+  var day0=day();day0.dz=day0.dz||{};
+  if(dzDone(dzTab)===dzItems(dzTab).length){
+    if(dzTab==='shalat'){day0.dz.shalat=(day0.dz.shalat||0)+1;toast('Dzikir setelah shalat selesai. Hitungan disiapkan lagi untuk shalat berikutnya.');s.shalat={}}
+    else{day0.dz[dzTab]=true;toast((dzTab==='rajab'?'Amalan Rajab':'Dzikir '+dzTab)+' hari ini lengkap. Alhamdulillah.')}}
+  saveState();
+  if(d[id]>=x.n||dzTab==='shalat'&&!Object.keys(s.shalat).length){renderDzikir();
+    var next=$('dzList').querySelector('.card:not(.done)');if(next&&d[id]>=x.n&&dzTab!=='shalat')next.scrollIntoView({behavior:'smooth',block:'start'})}
+  else{b.firstChild.nodeValue=d[id]}
+});
+function dzNudge(){
+  var h=new Date().getHours(),tab=(h>=3&&h<12)?'pagi':(h>=15)?'petang':null,dd=(day().dz||{});
+  if(!tab||dd[tab])return '';
+  return '<div class="card" style="border-style:dashed">'+head('Dzikir '+tab,1,'')+'<div class="q">Sudah membaca dzikir '+tab+' hari ini?</div><div class="acts"><button class="act pri" data-gotodz="'+tab+'">Buka dzikir '+tab+'</button></div></div>';
+}
+
+/* ================= target harian & kartu harian ================= */
+function targets(k){var d=st.days[k||todayKey()]||{},q=(st.quran||{}).target||20,ans=d.ans||{},en=['structure','written','reading','vocab'].reduce(function(s,t){return s+((ans[t]||[0,0])[1])},0);
+  return [['Qur\'an '+(d.qAyat||0)+'/'+q+' ayat',(d.qAyat||0)>=q,'quran'],['1 hadits',(d.hadits||0)>=1,'kajian'],['1 kisah sirah',(d.sirah||0)>=1,'kajian'],
+    ['Dzikir pagi',!!(d.dz||{}).pagi,'dzikir'],['Dzikir petang',!!(d.dz||{}).petang,'dzikir'],['English '+Math.min(en,20)+'/20 soal',en>=20,'feed']]}
+function streak(){var n=0,now=Date.now();for(var i=0;i<400;i++){var k=todayKey(new Date(now-i*864e5)),t=targets(k),ok=t[0][1];if(ok)n++;else if(i>0)break}return n}
+function targetHTML(){
+  var t=targets(),done=t.filter(function(x){return x[1]}).length,s=streak();
+  return head('Target hari ini',0,'<span>'+done+' dari '+t.length+' · streak Qur\'an '+s+' hari</span>')+
+    '<div class="meter"><i style="width:'+Math.round(100*done/t.length)+'%"></i></div><div class="chips">'+
+    t.map(function(x){return '<button class="chip'+(x[1]?' on':'')+'" data-goto="'+x[2]+'">'+(x[1]?'✓ ':'')+esc(x[0])+'</button>'}).join('')+'</div>'}
+function dailyCards(){
+  var h='<div class="card" id="dailyTarget">'+targetHTML()+'</div>';
+  h+='<div class="card" id="dailyAyat">'+head('Ayat hari ini',0,'')+'<div class="hint">Memuat…</div></div>';
+  h+='<div class="card" id="dailyHadits">'+head('Hadits hari ini',1,'<span>Arbain Nawawi</span>')+'<div class="hint">Memuat…</div></div>';
+  return h+dzNudge();
+}
+function fillDaily(){
+  var dn=Math.floor(Date.now()/864e5),sn=(dn%114)+1,box=$('dailyAyat');
+  if(box&&QR.quranSurah)QR.quranSurah(sn).then(function(d){var ay=d.ayat||[];if(!ay.length)throw new Error('kosong');var a=ay[(dn*7)%ay.length];
+    box.innerHTML=head('Ayat hari ini',0,'<span>QS '+esc(d.namaLatin||'')+' '+sn+':'+a.nomorAyat+'</span>')+'<div class="ar'+(String(a.teksArab).length>200?' sm':'')+'" lang="ar">'+esc(a.teksArab)+'</div><div class="body">'+esc(a.teksIndonesia||'')+'</div><div class="acts"><button class="act pri" data-gosurah="'+sn+'" data-ayat="'+a.nomorAyat+'">Baca surahnya</button></div>'}).catch(function(){if(box)box.innerHTML=head('Ayat hari ini',0,'')+'<div class="hint">Butuh internet untuk memuat ayat hari ini.</div>'});
+  var hb=$('dailyHadits');
+  if(hb&&QR.loadNawawi)QR.loadNawawi().then(function(d){var n=QR.nextArbain(),ar=(d.ar.filter(function(x){return +x.n===n})[0]||{}).t||'';
+    hb.innerHTML=head('Hadits hari ini',1,'<span>Arbain Nawawi ke-'+n+'</span>')+'<div class="q"><b>'+esc((window.QR_ARBAIN||[])[n-1]||'')+'</b></div>'+(ar?'<div class="ar sm" lang="ar">'+esc(ar.length>320?ar.slice(0,320)+'…':ar)+'</div>':'')+'<div class="acts"><button class="act pri" data-goarb="'+n+'">Pelajari</button></div>'}).catch(function(){if(hb)hb.innerHTML=head('Hadits hari ini',1,'')+'<div class="hint">Butuh internet untuk memuat hadits.</div>'});
+}
+$('feed').addEventListener('click',function(e){var b;
+  if((b=e.target.closest('[data-goto]'))){var g=b.dataset.goto;if(g==='feed'){feedFilter='english';resetFeed()}else show(g);e.stopPropagation();return}
+  if((b=e.target.closest('[data-gosurah]'))){QR.openSurah(+b.dataset.gosurah,+b.dataset.ayat);return}
+  if((b=e.target.closest('[data-goarb]'))){QR.openKajian('arbain',+b.dataset.goarb);return}
+},true);
+
+/* ================= doa dari equran.id ================= */
+var DOA=readJSON('quietroom.doa.v1',null),doaGrup='',doaQ='';
+function loadDoa(force){
+  if(DOA&&DOA.items&&DOA.items.length&&!force&&Date.now()-DOA.t<7*864e5)return Promise.resolve(DOA);
+  return fetch('https://equran.id/api/doa').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
+    var arr=Array.isArray(j)?j:Array.isArray(j.data)?j.data:(j.data&&Array.isArray(j.data.data))?j.data.data:[];
+    if(!arr.length)throw new Error('format tidak dikenali');
+    DOA={t:Date.now(),items:arr.map(function(x){return {id:x.id,nama:x.nama||x.judul||'',ar:x.ar||x.arab||'',tr:x.tr||x.latin||'',idn:x.idn||x.arti||'',grup:x.grup||'',tag:x.tag||[],tentang:x.tentang||''}})};
+    writeJSON('quietroom.doa.v1',DOA);if(state.view==='dzikir')renderDzikir();return DOA}).catch(function(e){return DOA});
+}
+function normAr(s){return String(s||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A]/g,'')}
+function doaMatch(ar){if(!DOA||!DOA.items)return null;var a=normAr(ar);if(a.length<6)return null;
+  for(var i=0;i<DOA.items.length;i++){var b=normAr(DOA.items[i].ar);if(b.length<6)continue;if(b.indexOf(a)>=0||(a.length>40&&a.indexOf(b)>=0&&b.length>a.length*0.8))return DOA.items[i]}return null}
+function renderDoaApi(){
+  var items=DOA.items,grups={};items.forEach(function(x){if(x.grup)grups[x.grup]=(grups[x.grup]||0)+1});
+  var gl=Object.keys(grups).sort(function(a,b){return grups[b]-grups[a]});
+  var q=doaQ.toLowerCase(),list=items.filter(function(x){return (!doaGrup||x.grup===doaGrup)&&(!q||(x.nama+' '+x.idn+' '+(x.tag||[]).join(' ')).toLowerCase().indexOf(q)>=0)});
+  $('dzBar').innerHTML='<input type="text" id="doaSearch" placeholder="Cari doa, mis. tidur, makan, safar" value="'+esc(doaQ)+'"><div class="chips" style="margin-top:8px"><button class="chip'+(!doaGrup?' on':'')+'" data-doag="">Semua ('+items.length+')</button>'+
+    gl.map(function(g){return '<button class="chip'+(doaGrup===g?' on':'')+'" data-doag="'+esc(g)+'">'+esc(g)+' ('+grups[g]+')</button>'}).join('')+'</div>';
+  $('dzList').innerHTML=list.length?list.map(function(x){return '<div class="card">'+head(x.nama||'Doa',1,x.grup?'<span>'+esc(x.grup)+'</span>':'')+
+    '<div class="ar'+(String(x.ar).length>200?' sm':'')+'" lang="ar">'+esc(x.ar)+'</div><div class="lat">'+esc(x.tr)+'</div><details class="arti"><summary>Arti</summary><p>'+esc(x.idn)+'</p></details>'+
+    (x.tentang?'<details class="arti"><summary>Sumber & keterangan</summary><p style="white-space:pre-wrap">'+esc(x.tentang)+'</p></details>':'')+'</div>'}).join('')+'<div class="hint">Data doa dari equran.id.</div>':'<div class="empty">Doa tidak ditemukan.</div>';
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-doag]');if(!b)return;doaGrup=b.dataset.doag;renderDzikir()});
+document.addEventListener('input',function(e){if(e.target.id!=='doaSearch')return;doaQ=e.target.value;clearTimeout(window._dq);window._dq=setTimeout(function(){renderDoaApi();var s=$('doaSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)},300)});
+
 /* ================= navigasi ================= */
-function show(v){
-  state.view=v;['feed','notes','prog'].forEach(function(x){$('v-'+x).classList.toggle('on',x===v)});
-  $('tabFeed').classList.toggle('on',v==='feed');$('tabNotes').classList.toggle('on',v==='notes');$('tabProg').classList.toggle('on',v==='prog');
+var VIEWS=['home','shalat','pikiran','set','feed','quran','kajian','dzikir','notes','prog'];
+function show(v,noPush){
+  if(VIEWS.indexOf(v)<0)v='home';
+  if(!noPush&&state.view!==v){try{history.pushState({v:v},'')}catch(e){}}
+  state.view=v;VIEWS.forEach(function(x){$('v-'+x).classList.toggle('on',x===v)});
+  $('topbar').hidden=v==='home';
   $('dock').style.display=v==='notes'?'flex':'none';
-  if(v==='notes')renderNotes();if(v==='prog')renderProg();if(v==='feed')updateFeedSub();
+  if(v==='notes')renderNotes();if(v==='dzikir')renderDzikir();if(v==='prog')renderProg();if(v==='feed'){updateFeedSub();if($('dailyTarget'))$('dailyTarget').innerHTML=targetHTML()}
+  if(QR.onShow[v])try{QR.onShow[v]()}catch(e){console.error(e)}
   window.scrollTo(0,0);
 }
-$('tabFeed').onclick=function(){show('feed')};$('tabNotes').onclick=function(){show('notes')};$('tabProg').onclick=function(){show('prog')};
+$('tabFeed').onclick=function(){show('feed')};$('tabQuran').onclick=function(){show('quran')};$('tabKajian').onclick=function(){show('kajian')};
+$('tabDzikir').onclick=function(){show('dzikir')};$('tabProg').onclick=function(){show('prog')};
+$('toNotes').onclick=function(){show('notes')};$('toProg').onclick=function(){show('prog')};
+$('btnBack').onclick=function(){if(history.state&&history.state.v&&history.length>1)history.back();else show('home')};
+$('btnHome').onclick=function(){show('home')};
+window.addEventListener('popstate',function(e){var v=(e.state&&e.state.v)||'home';if($('sheet').classList.contains('open')){closeEditor()}if($('cbtSheet').classList.contains('open')){$('cbtSheet').classList.remove('open');document.body.style.overflow=''}show(v,true)});
 
 /* ================= editor ================= */
 var STARTERS=['Kepikiran: ','Mau belajar: ','Pertanyaan: '];
@@ -567,13 +812,26 @@ $('fileImport').onchange=function(){var f=this.files[0];if(!f)return;var r=new F
 function handleShare(){var q=new URLSearchParams(location.search);if(!q.has('title')&&!q.has('text')&&!q.has('url'))return;
   var title=q.get('title')||'',text=q.get('text')||'',url=q.get('url')||'';if(!url)url=findUrl(text)||findUrl(title);
   var rest=text;if(url)rest=rest.split(url).join(' ');rest=rest.replace(/\s+/g,' ').trim();var desc=rest||title;if(desc===url)desc='';
-  history.replaceState(null,'',location.pathname);show('notes');openEditor('simpanan',null,{url:url,title:desc.slice(0,200)})}
+  history.replaceState({v:'home'},'',location.pathname);show('notes');openEditor('simpanan',null,{url:url,title:desc.slice(0,200)})}
 
 /* ================= mulai ================= */
-saveState();renderFeedFilters();appendCards(8);show('feed');handleShare();
+window.QR={st:st,saveState:saveState,day:day,esc:esc,toast:toast,head:head,show:show,openEditor:openEditor,say:say,readJSON:readJSON,writeJSON:writeJSON,safeUrl:safeUrl,when:when,record:record,todayKey:todayKey,remoteItems:function(){return remote.items||[]},onShow:{},
+  state:function(){return state},targets:function(){return targets()},setFeedFilter:function(f){feedFilter=f;resetFeed()},
+  longDate:function(d){return HARI[d.getDay()]+', '+d.getDate()+' '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][d.getMonth()]+' '+d.getFullYear()},
+  hijriText:function(){var h=hijri();if(!h||!h.m)return '';return h.d+' '+['Muharam','Safar','Rabiulawal','Rabiulakhir','Jumadilawal','Jumadilakhir','Rajab','Syakban','Ramadan','Syawal','Zulkaidah','Zulhijah'][h.m-1]+' '+h.y+' H'}};
+document.addEventListener('DOMContentLoaded',function(){
+saveState();renderFeedFilters();$('feed').innerHTML=dailyCards();appendCards(8);
+try{history.replaceState({v:'home'},'')}catch(e){}state.view='';show('home',true);handleShare();fillDaily();loadDoa();
+if(QR.refreshPrayer)QR.refreshPrayer(false);if(QR.autoBackup)setTimeout(QR.autoBackup,4000);
 loadRemote(false).then(function(){if(state.view==='feed'&&(remote.items||[]).length&&!document.querySelector('[data-rid]')){resetFeed()}});
+});
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
 </script>
+<script src="kajian-data.js"></script>
+<script src="quran.js"></script>
+<script src="kajian.js"></script>
+<script src="pikiran.js"></script>
+<script src="home.js"></script>
 </body>
 </html>
