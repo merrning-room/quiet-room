@@ -16,14 +16,15 @@
   --paper:#FAF8F2; --ink:#2F2F2D; --soft:#62625E; --line:#2F2F2D;
   --sk:255px 15px 225px 15px / 15px 225px 15px 255px;
   --hatch:repeating-linear-gradient(-45deg, rgba(47,47,45,.18) 0 1.5px, transparent 1.5px 7px);
-  --hand:'Patrick Hand', 'Comic Sans MS', cursive;
-  --title:'Caveat', 'Patrick Hand', cursive;
+  --hand:'Patrick Hand','Comic Sans MS',cursive; --title:'Caveat','Patrick Hand',cursive;
+  --hl:rgba(255,226,92,.55);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:16px}
 body{min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 button,input,textarea{font-family:var(--hand);color:var(--ink)}
 button{cursor:pointer}
+a{color:var(--ink)}
 .wrap{max-width:560px;margin:0 auto}
 header.top{padding:24px 20px 8px}
 .brand{font-size:14px;letter-spacing:.06em;color:var(--soft)}
@@ -33,82 +34,124 @@ h1{margin:2px 0 0;font-family:var(--title);font-size:40px;line-height:1;font-wei
 .chip{white-space:nowrap;min-height:40px;padding:0 13px;border-radius:var(--sk);border:1.5px solid var(--line);background:transparent;font-size:15px}
 .chip.on{border-width:2px;background:var(--hatch)}
 .chip.new{border-style:dashed;border-color:var(--soft);color:var(--soft)}
-.filters{padding:8px 20px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-.filters::-webkit-scrollbar{display:none}
-.filters .chip{flex-shrink:0}
-.list{padding:0 16px;display:flex;flex-direction:column;gap:12px}
-.card{border:2px solid var(--line);border-radius:var(--sk);padding:14px 16px;box-shadow:3px 4px 0 rgba(47,47,45,.10);display:flex;flex-direction:column;gap:8px;background:transparent;text-align:left;width:100%;font-size:16px}
+.hscroll{padding:8px 20px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}.hscroll .chip{flex-shrink:0}
+.list{padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.card{border:2px solid var(--line);border-radius:var(--sk);padding:14px 16px;box-shadow:3px 4px 0 rgba(47,47,45,.10);display:flex;flex-direction:column;gap:10px;background:transparent;text-align:left;width:100%;font-size:16px}
 .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);flex-wrap:wrap}
 .tag{border:1.5px solid var(--line);color:var(--ink);padding:0 8px;border-radius:12px 4px 10px 3px}
-.tag.simpan{border-style:dashed;border-radius:4px 12px 3px 10px}
-.mark{background:rgba(255,226,92,.55);padding:0 6px;border-radius:3px 10px 4px 12px;color:var(--ink)}
-.body{line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.link{border:1.5px dashed var(--soft);border-radius:10px 4px 12px 3px;padding:8px 10px;font-size:14px;line-height:1.35;word-break:break-all}
-.link a{color:var(--ink)}
-.topics{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:14px}
+.tag.dash{border-style:dashed;border-radius:4px 12px 3px 10px}
+.mark{background:var(--hl);padding:0 6px;border-radius:3px 10px 4px 12px;color:var(--ink)}
+.body{line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.q{font-size:18px;line-height:1.45}
+.en{font-size:18px;line-height:1.45}
+.u{border-bottom:2px solid var(--ink);padding:0 1px}
+.u b{font-size:12px;vertical-align:super;margin-left:1px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{min-height:46px;border:1.5px solid var(--line);border-radius:var(--sk);background:transparent;text-align:left;padding:8px 14px;font-size:16px;display:flex;gap:10px;align-items:center}
+.opt .l{font-family:var(--title);font-size:22px;width:18px;flex-shrink:0}
+.opt.ok{border-width:2.5px;background:var(--hatch)}
+.opt.no{border-style:dashed;color:var(--soft);text-decoration:line-through}
+.expl{border-left:3px solid var(--ink);padding:4px 0 4px 12px;line-height:1.45;font-size:15px}
+.verdict{font-family:var(--title);font-size:24px}
+.passage{line-height:1.55;font-size:16px;border:1.5px dashed var(--soft);border-radius:10px 4px 12px 3px;padding:10px 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.act{min-height:42px;padding:0 13px;border:1.5px solid var(--line);border-radius:var(--sk);background:transparent;font-size:15px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.act.pri{border-width:2px;background:var(--hatch)}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--line);border-radius:12px 4px 14px 5px;display:block;background:#eee}
+audio{width:100%}
 .empty{margin:40px 24px;text-align:center;color:var(--soft);line-height:1.5}
 .dock{position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom));padding:0 16px 10px;display:flex;gap:10px;max-width:560px;margin:0 auto}
 .big{flex:1;min-height:56px;border:2.5px solid var(--line);border-radius:var(--sk);background:var(--paper);font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
 .big.primary{background:var(--hatch),var(--paper);box-shadow:3px 4px 0 rgba(47,47,45,.18)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:2px solid var(--line);display:flex}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:2px solid var(--line);display:flex;z-index:5}
 nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;color:var(--soft)}
 nav.tabs button.on{color:var(--ink);font-weight:700}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sheet{position:fixed;inset:0;background:var(--paper);overflow-y:auto;z-index:10;display:none}
 .sheet.open{display:block}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 4px;position:sticky;top:0;background:var(--paper);z-index:1}
-.bar h2{margin:0;text-align:center;line-height:1.05;font-family:var(--title);font-size:28px}
+.bar h2{margin:0;font-family:var(--title);font-size:28px;text-align:center;line-height:1.05}
 .iconbtn{width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center}
 .form{padding:8px 20px 120px;display:flex;flex-direction:column;gap:18px}
 .lbl{font-size:15px;color:var(--soft);display:block;margin-bottom:8px}
 textarea,input[type=text],input[type=url]{width:100%;border:2px solid var(--line);border-radius:var(--sk);background:transparent;padding:12px 16px;font-size:17px;line-height:1.45}
 textarea{resize:vertical}
 textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
-.hint{font-size:13px;color:var(--soft);margin-top:6px}
+.hint{font-size:13px;color:var(--soft);margin-top:6px;line-height:1.4}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .note{border:1.5px dashed var(--soft);border-radius:var(--sk);padding:10px 12px;font-size:14px;line-height:1.45}
 .save{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:1.5px dashed var(--soft)}
 .save .big{width:100%;max-width:528px;margin:0 auto}
 .check{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:16px}
 .check input{width:24px;height:24px;accent-color:var(--ink)}
-.trow{border:2px solid var(--line);border-radius:var(--sk);padding:12px 16px;display:flex;align-items:center;gap:12px;background:transparent;width:100%;text-align:left;font-size:16px;box-shadow:3px 4px 0 rgba(47,47,45,.10)}
-.hash{width:44px;height:44px;border:1.5px solid var(--line);border-radius:var(--sk);display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:26px;flex-shrink:0}
-.tname{font-size:17px}
-.tcount{font-size:14px;color:var(--soft)}
 .section{padding:22px 20px 8px;font-size:15px;color:var(--soft)}
 .tools{padding:0 16px;display:flex;flex-direction:column;gap:10px}
 .small{min-height:48px;border:1.5px solid var(--line);border-radius:var(--sk);background:transparent;font-size:16px;padding:0 14px;text-align:left}
 .danger{border-style:dashed}
-.toast{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);background:var(--paper);border:2px solid var(--line);border-radius:var(--sk);padding:10px 16px;font-size:16px;box-shadow:3px 4px 0 rgba(47,47,45,.18);z-index:20;display:none;max-width:90%}
+.toast{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);background:var(--paper);border:2px solid var(--line);border-radius:var(--sk);padding:10px 16px;font-size:16px;box-shadow:3px 4px 0 rgba(47,47,45,.18);z-index:20;display:none;max-width:90%;text-align:center}
 .toast.show{display:block}
 .view{display:none}.view.on{display:block}
-.filterinfo{padding:0 20px 10px;font-size:15px}
-.filterinfo button{border:0;background:none;text-decoration:underline;font-size:15px;color:var(--soft);padding:4px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px}
+.stat{border:2px solid var(--line);border-radius:var(--sk);padding:12px 14px}
+.stat .n{font-family:var(--title);font-size:34px;line-height:1}
+.stat .t{font-size:14px;color:var(--soft)}
+.stat.wide{grid-column:span 2}
+.meter{height:12px;border:1.5px solid var(--line);border-radius:8px 3px 9px 2px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--hatch),var(--hl)}
+.week{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:8px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--soft)}
+.week span{display:block;width:100%;border:1.5px solid var(--line);border-bottom-width:2px;background:var(--hatch);border-radius:4px 4px 1px 1px;min-height:2px}
+.sentinel{height:40px}
+.loadmore{margin:6px 16px 0;width:calc(100% - 32px)}
+.spk{font-size:15px;line-height:1.45}
+.spk .hit{background:var(--hl)}
+.spk .miss{text-decoration:underline wavy;text-decoration-color:var(--soft)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<!-- FEED -->
+<!-- FEED BELAJAR -->
 <section id="v-feed" class="view on">
   <header class="top">
     <div class="brand">QUIET ROOM</div>
-    <h1>Feed pribadimu</h1>
-    <div class="sub">Isinya hanya dari kamu sendiri.</div>
+    <h1>Feed belajar</h1>
+    <div class="sub" id="feedSub">Gulir pelan-pelan. Setiap kartu mengajarkan satu hal.</div>
   </header>
-  <div class="filters" id="filters"></div>
-  <div class="filterinfo" id="topicFilter" hidden></div>
+  <div class="hscroll" id="feedFilters"></div>
   <div class="list" id="feed"></div>
+  <div class="sentinel" id="sentinel"></div>
 </section>
 
-<!-- TOPIK -->
-<section id="v-topik" class="view">
+<!-- CATATAN -->
+<section id="v-notes" class="view">
   <header class="top">
     <div class="brand">QUIET ROOM</div>
-    <h1>Topik</h1>
-    <div class="sub">Pikiran dan simpanan yang setema, di satu tempat.</div>
+    <h1>Catatanku</h1>
+    <div class="sub">Pikiran dan simpananmu sendiri.</div>
   </header>
-  <div class="list" id="topicList"></div>
+  <div class="hscroll" id="filters"></div>
+  <div class="hscroll" id="topicChipsBar" style="padding-top:0"></div>
+  <div class="list" id="notes"></div>
+</section>
+
+<!-- PROGRES -->
+<section id="v-prog" class="view">
+  <header class="top">
+    <div class="brand">QUIET ROOM</div>
+    <h1>Progres</h1>
+    <div class="sub" id="progSub"></div>
+  </header>
+  <div id="progBody"></div>
+
+  <div class="section">Sumber feed (Google Apps Script)</div>
+  <div class="tools">
+    <input type="url" id="inScript" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url">
+    <button class="small" id="btnScript">Simpan alamat &amp; muat feed</button>
+    <div class="hint" id="remoteInfo"></div>
+  </div>
+
   <div class="section">Cadangan data</div>
   <div class="tools">
     <button class="small" id="btnExport">Ekspor cadangan (file .json)</button>
@@ -124,11 +167,12 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
   <button class="big" id="btnSimpan"><svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Simpan tautan</button>
 </div>
 <nav class="tabs">
-  <button id="tabFeed" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Feed</button>
-  <button id="tabTopik"><svg class="i" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Topik</button>
+  <button id="tabFeed" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2Z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8Z"/></svg>Belajar</button>
+  <button id="tabNotes"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Catatan</button>
+  <button id="tabProg"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progres</button>
 </nav>
 
-<!-- EDITOR SHEET (tulis / simpan / ubah) -->
+<!-- EDITOR -->
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="wrap">
     <div class="bar">
@@ -137,19 +181,16 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
       <div style="width:48px"></div>
     </div>
     <div class="form">
-      <div id="shareNote" class="note" hidden>Dibagikan dari aplikasi lain. Tulis satu kalimat tentang apa yang kamu dapat.</div>
-
+      <div id="shareNote" class="note" hidden>Tulis satu kalimat tentang apa yang kamu dapat.</div>
       <div id="grpLink" hidden>
         <label class="lbl" for="inLink">Tautan</label>
         <input type="url" id="inLink" placeholder="https://…" inputmode="url">
         <div class="hint" id="linkTitle"></div>
       </div>
-
       <div id="grpStart">
         <span class="lbl">Mulai dengan</span>
         <div class="chips" id="starters"></div>
       </div>
-
       <div>
         <label class="lbl" for="inText" id="lblText">Apa yang sedang kamu pikirkan?</label>
         <textarea id="inText" rows="6"></textarea>
@@ -158,256 +199,379 @@ textarea:focus,input:focus{outline:2px dashed var(--soft);outline-offset:3px}
           <span class="hint" id="textHint">Singkat saja, seperti status.</span>
         </div>
       </div>
-
       <div>
         <span class="lbl">Topik</span>
         <div class="chips" id="topicChips"></div>
         <div id="newTopicRow" hidden style="margin-top:10px">
           <div class="row">
-            <input type="text" id="inTopic" placeholder="nama topik, mis. cara-belajar" autocapitalize="off">
+            <input type="text" id="inTopic" placeholder="nama topik, mis. toefl" autocapitalize="off">
             <button class="chip on" id="btnAddTopic">Tambah</button>
           </div>
         </div>
       </div>
-
       <label class="check"><span>Tandai untuk dibahas lebih dalam</span><input type="checkbox" id="inMark"></label>
-
       <button class="small danger" id="btnDelete" hidden>Hapus catatan ini</button>
     </div>
   </div>
-  <div class="save"><button class="big primary" id="btnSave">Posting ke feed</button></div>
+  <div class="save"><button class="big primary" id="btnSave">Posting</button></div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="content.js"></script>
 <script>
 (function(){
 'use strict';
-var KEY='quietroom.v1';
 var $=function(id){return document.getElementById(id)};
-var state={view:'feed',filter:'semua',topic:null,edit:null,mode:'pikiran',start:null,topics:[]};
+var BANK=window.QR_BANK||{structure:[],written:[],vocab:[],reading:[],speaking:[]};
 
-/* ---------- penyimpanan ---------- */
-function load(){
-  try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.posts))return d;}catch(e){}
-  return {v:1,posts:[]};
-}
-var db=load();
-function persist(){
-  try{localStorage.setItem(KEY,JSON.stringify(db));return true;}
-  catch(e){toast('Gagal menyimpan: penyimpanan penuh atau diblokir');return false;}
-}
-if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
+/* ================= penyimpanan ================= */
+var KEY='quietroom.v1', SKEY='quietroom.state.v1', RKEY='quietroom.remote.v1';
+function readJSON(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function writeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Gagal menyimpan: penyimpanan penuh atau diblokir');return false}}
+var db=readJSON(KEY,{v:1,posts:[]}); if(!Array.isArray(db.posts))db.posts=[];
+var st=readJSON(SKEY,{}); st.days=st.days||{}; st.srs=st.srs||{}; st.seen=st.seen||{}; st.start=st.start||todayKey(); st.script=st.script||'';
+var remote=readJSON(RKEY,{items:[],updated:0,errors:[]});
+function persist(){return writeJSON(KEY,db)}
+function saveState(){return writeJSON(SKEY,st)}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){})}
 
-/* ---------- util ---------- */
+/* ================= util ================= */
+function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function day(){var k=todayKey();if(!st.days[k])st.days[k]={sec:0,ans:{},spk:[0,0]};return st.days[k]}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function safeUrl(u){return /^https?:\/\//i.test(String(u||''))?String(u):''}
 function slug(s){return String(s||'').toLowerCase().trim().replace(/^#+/,'').replace(/[^a-z0-9À-ɏ]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)}
 function findUrl(s){var m=String(s||'').match(/https?:\/\/[^\s<>"']+/i);return m?m[0].replace(/[),.]+$/,''):''}
-function sourceOf(u){
-  var h='';try{h=new URL(u).hostname.replace(/^www\.|^m\./,'')}catch(e){return ''}
-  if(/tiktok\.com$/.test(h))return 'TikTok';
-  if(/instagram\.com$/.test(h))return 'Instagram';
-  if(/youtube\.com$|youtu\.be$/.test(h))return 'YouTube';
-  if(/facebook\.com$|fb\.watch$|fb\.com$/.test(h))return 'Facebook';
-  if(/(^|\.)x\.com$|twitter\.com$/.test(h))return 'X';
+function sourceOf(u){var h='';try{h=new URL(u).hostname.replace(/^www\.|^m\./,'')}catch(e){return ''}
+  if(/tiktok\.com$/.test(h))return 'TikTok';if(/instagram\.com$/.test(h))return 'Instagram';
+  if(/youtube\.com$|youtu\.be$/.test(h))return 'YouTube';if(/facebook\.com$|fb\.watch$/.test(h))return 'Facebook';
+  if(/threads\.(net|com)$/.test(h))return 'Threads';if(/(^|\.)x\.com$|twitter\.com$/.test(h))return 'X';return h}
+var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function when(ts){var d=new Date(ts),n=new Date(),p=function(x){return (x<10?'0':'')+x};var jam=p(d.getHours())+'.'+p(d.getMinutes());
+  var t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  if(ts>=t0)return 'Hari ini, '+jam;if(ts>=t0-864e5)return 'Kemarin, '+jam;if(ts>=t0-6*864e5)return HARI[d.getDay()]+', '+jam;
+  return d.getDate()+' '+BULAN[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2600)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+
+/* ================= waktu di aplikasi ================= */
+setInterval(function(){if(document.visibilityState==='visible'){day().sec+=15;saveState();updateFeedSub()}},15000);
+
+/* ================= pengulangan berjarak (SRS) ================= */
+var INTERVAL=[0,1,2,4,8,16,32];
+function srsGet(id){return st.srs[id]||null}
+function srsMark(id,ok){var s=st.srs[id]||{b:0,d:0};
+  if(ok){s.b=Math.min(s.b+1,INTERVAL.length-1);s.d=Date.now()+INTERVAL[s.b]*864e5}else{s.b=0;s.d=Date.now()+10*60e3}
+  s.l=Date.now();st.srs[id]=s;saveState()}
+var recent=[];
+function pickBank(type){
+  var arr=BANK[type]||[],pre={structure:'s',written:'w',vocab:'v',reading:'r',speaking:'k'}[type],now=Date.now(),due=[],fresh=[],rest=[];
+  for(var i=0;i<arr.length;i++){var id=pre+i;if(recent.indexOf(id)>=0)continue;var s=srsGet(id);
+    if(!s)fresh.push(id);else if(s.d<=now)due.push(id);else rest.push({id:id,d:s.d})}
+  var id=due.length?due[0]:fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:rest.length?rest.sort(function(a,b){return a.d-b.d})[0].id:null;
+  if(!id)return null;recent.push(id);if(recent.length>25)recent.shift();return {type:type,id:id,i:+id.slice(1)}
+}
+function record(type,ok){var d=day();d.ans[type]=d.ans[type]||[0,0];if(ok)d.ans[type][0]++;d.ans[type][1]++;saveState()}
+
+/* ================= feed belajar ================= */
+var FF=[['semua','Semua'],['english','Bahasa Inggris'],['islam','Islam'],['tekno','Teknologi'],['info','Info hangat']];
+var feedFilter='semua',fedRemote={};
+var PATTERN=['structure','vocab','r:english','written','vocab','r:info','speaking','structure','r:islam','reading','vocab','r:tekno'];
+var pIdx=0;
+function renderFeedFilters(){$('feedFilters').innerHTML=FF.map(function(f){return '<button class="chip'+(feedFilter===f[0]?' on':'')+'" data-ff="'+f[0]+'">'+f[1]+'</button>'}).join('')}
+$('feedFilters').addEventListener('click',function(e){var b=e.target.closest('[data-ff]');if(!b)return;feedFilter=b.dataset.ff;resetFeed()});
+function patternFor(){
+  if(feedFilter==='semua')return PATTERN;
+  if(feedFilter==='english')return ['structure','vocab','r:english','written','speaking','vocab','reading','structure','r:english','vocab'];
+  return ['r:'+feedFilter];
+}
+function nextRemote(cat){
+  var list=(remote.items||[]).filter(function(x){return x.cat===cat&&!fedRemote[x.id]});
+  if(!list.length)return null;
+  var unseen=list.filter(function(x){return !st.seen[x.id]});
+  var pool=unseen.length?unseen:(feedFilter==='semua'?[]:list);
+  if(!pool.length)return null;
+  pool.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+  var x=pool[0];fedRemote[x.id]=1;return x;
+}
+function resetFeed(){$('feed').innerHTML='';pIdx=0;fedRemote={};recent=[];renderFeedFilters();appendCards(8)}
+function appendCards(n){
+  var pat=patternFor(),html='',made=0,guard=0;
+  while(made<n&&guard<n*4){guard++;var slot=pat[pIdx%pat.length];pIdx++;var c='';
+    if(slot.indexOf('r:')===0){var it=nextRemote(slot.slice(2));if(it)c=remoteCard(it);else if(feedFilter!=='semua'&&feedFilter!=='english'){break}}
+    else{var p=pickBank(slot);if(p)c=bankCard(p)}
+    if(c){html+=c;made++}}
+  if(!made&&!$('feed').children.length){
+    $('feed').innerHTML='<div class="empty">'+(st.script?'Belum ada bacaan baru di bagian ini. Coba lagi nanti, atau buka <b>Progres</b> untuk memuat ulang feed.':'Bagian ini butuh sumber feed. Buka <b>Progres</b> lalu tempel alamat Google Apps Script-mu.')+'</div>';return}
+  if(!made&&feedFilter!=='semua'&&feedFilter!=='english'){
+    if(!$('feedEnd')){$('feed').insertAdjacentHTML('beforeend','<div class="empty" id="feedEnd">Sudah habis untuk sekarang. Bacaan baru akan muncul saat sumbernya memperbarui isinya.</div>')}return}
+  $('feed').insertAdjacentHTML('beforeend',html);
+}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&state.view==='feed')appendCards(6)})},{rootMargin:'600px'});
+io.observe($('sentinel'));
+
+function head(tag,dash,extra){return '<div class="meta"><span class="tag'+(dash?' dash':'')+'">'+tag+'</span>'+(extra||'')+'</div>'}
+function bankCard(p){
+  var id=p.id,x;
+  if(p.type==='structure'){x=BANK.structure[p.i];
+    return '<div class="card" data-card="'+id+'" data-kind="structure">'+head('TOEFL · Structure',0,'<span>Lengkapi kalimat</span>')+
+      '<div class="q">'+esc(x.q).replace('_____','<span class="u">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>')+'</div>'+
+      '<div class="opts">'+x.o.map(function(o,j){return '<button class="opt" data-ans="'+j+'"><span class="l">'+'ABCD'[j]+'</span>'+esc(o)+'</button>'}).join('')+'</div></div>'}
+  if(p.type==='written'){x=BANK.written[p.i];var k=0;
+    var q=esc(x.q).replace(/\[\[(.+?)\]\]/g,function(_,t){return '<span class="u">'+t+'<b>'+'ABCD'[k++]+'</b></span>'});
+    return '<div class="card" data-card="'+id+'" data-kind="written">'+head('TOEFL · Written Expression',0,'<span>Bagian mana yang salah?</span>')+
+      '<div class="q">'+q+'</div><div class="opts" style="flex-direction:row;flex-wrap:wrap">'+[0,1,2,3].map(function(j){return '<button class="opt" style="flex:1;justify-content:center" data-ans="'+j+'"><span class="l">'+'ABCD'[j]+'</span></button>'}).join('')+'</div></div>'}
+  if(p.type==='vocab'){x=BANK.vocab[p.i];
+    return '<div class="card" data-card="'+id+'" data-kind="vocab">'+head('Kosakata akademik',1,'<span>'+esc(JN(x.j))+'</span>')+
+      '<div class="en" style="font-family:var(--title);font-size:34px;line-height:1">'+esc(x.k)+'</div><div class="en"><i>'+esc(x.c)+'</i></div>'+
+      '<div class="acts"><button class="act" data-say="'+esc(x.k+'. '+x.c)+'">Dengar</button><button class="act pri" data-reveal="1">Lihat arti</button></div>'+
+      '<div class="vrev" hidden><div class="expl"><b>'+esc(x.i)+'</b></div><div class="acts" style="margin-top:10px"><button class="act" data-know="0">Belum hafal</button><button class="act pri" data-know="1">Sudah tahu</button></div></div></div>'}
+  if(p.type==='reading'){x=BANK.reading[p.i];
+    return '<div class="card" data-card="'+id+'" data-kind="reading">'+head('TOEFL · Reading',0,'<span>'+esc(x.t)+'</span>')+
+      '<div class="passage">'+esc(x.p)+'</div>'+x.s.map(function(s,si){return '<div data-sub="'+si+'"><div class="q" style="font-size:17px;margin-bottom:8px">'+(si+1)+'. '+esc(s.q)+'</div><div class="opts">'+
+        s.o.map(function(o,j){return '<button class="opt" data-ans="'+j+'"><span class="l">'+'ABCD'[j]+'</span>'+esc(o)+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'}
+  if(p.type==='speaking'){x=BANK.speaking[p.i];
+    return '<div class="card" data-card="'+id+'" data-kind="speaking">'+head('Latihan bicara',1,'<span>Ucapkan dengan suara</span>')+
+      '<div class="en">'+esc(x)+'</div><div class="acts"><button class="act" data-say="'+esc(x)+'">Dengar contoh</button><button class="act pri" data-speak="1">Ucapkan</button></div><div class="spkres"></div></div>'}
+  return ''
+}
+function JN(j){return String(j).split(' / ').map(function(t){return {v:'kata kerja',n:'kata benda',adj:'kata sifat',adv:'kata keterangan',prep:'kata depan',conj:'kata sambung'}[t]||t}).join(' / ')}
+var CATN={english:'English',islam:'Islam',tekno:'Teknologi',info:'Info hangat'};
+function remoteCard(it){
+  var link=safeUrl(it.link),h='<div class="card" data-rid="'+esc(it.id)+'">'+head(CATN[it.cat]||it.cat,it.cat!=='english','<span>'+esc(it.source)+(it.date?' · '+when(Date.parse(it.date)):'')+'</span>');
+  if(it.cat==='islam'&&it.videoId){h+='<img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(it.videoId)+'/hqdefault.jpg">'}
+  h+='<div class="q" lang="'+(it.cat==='english'?'en':'id')+'"><b>'+esc(it.title)+'</b></div>';
+  if(it.summary)h+='<div class="body" lang="'+(it.cat==='english'?'en':'id')+'">'+esc(it.summary)+'</div>';
+  if(safeUrl(it.audio))h+='<audio controls preload="none" src="'+esc(it.audio)+'"></audio>';
+  h+='<div class="acts">';
+  if(it.cat==='islam'){h+='<a class="act pri" target="_blank" rel="noopener" href="'+esc(link)+'">Tonton</a><button class="act" data-gemini="1">Ringkas dengan Gemini</button>'}
+  else h+='<a class="act pri" target="_blank" rel="noopener" href="'+esc(link)+'">'+(it.cat==='english'?'Read the article':'Baca selengkapnya')+'</a>';
+  h+='<button class="act" data-catat="1">Catat</button></div></div>';
+  st.seen[it.id]=Date.now();
   return h;
 }
-var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-var BULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-function when(ts){
-  var d=new Date(ts),n=new Date(),p=function(x){return (x<10?'0':'')+x};
-  var jam=p(d.getHours())+'.'+p(d.getMinutes());
-  var day=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
-  if(ts>=day)return 'Hari ini, '+jam;
-  if(ts>=day-864e5)return 'Kemarin, '+jam;
-  if(ts>=day-6*864e5)return HARI[d.getDay()]+', '+jam;
-  return d.getDate()+' '+BULAN[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')+', '+jam;
-}
-var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2600)}
-function allTopics(){
-  var c={};db.posts.forEach(function(p){(p.topics||[]).forEach(function(t){c[t]=(c[t]||0)+1})});
-  return Object.keys(c).sort(function(a,b){return c[b]-c[a]||a.localeCompare(b)});
+function findRemote(id){return (remote.items||[]).filter(function(x){return x.id===id})[0]}
+
+$('feed').addEventListener('click',function(e){
+  var card=e.target.closest('.card');if(!card)return;var b;
+  if((b=e.target.closest('[data-say]'))){say(b.dataset.say);return}
+  if((b=e.target.closest('[data-reveal]'))){card.querySelector('.vrev').hidden=false;b.hidden=true;return}
+  if((b=e.target.closest('[data-know]'))){var ok=b.dataset.know==='1';srsMark(card.dataset.card,ok);record('vocab',ok);
+    card.querySelector('.vrev .acts').outerHTML='<div class="hint">'+(ok?'Bagus. Kata ini akan muncul lagi beberapa hari lagi untuk diulang.':'Tidak apa-apa. Kata ini akan muncul lagi sebentar lagi.')+'</div>';return}
+  if((b=e.target.closest('[data-speak]'))){speakTest(card,b);return}
+  if((b=e.target.closest('[data-ans]'))){answer(card,b);return}
+  if((b=e.target.closest('[data-catat]'))){var it=findRemote(card.dataset.rid);if(it)openEditor('simpanan',null,{url:it.link,title:it.title,topics:[it.cat==='english'?'english':it.cat]});return}
+  if((b=e.target.closest('[data-gemini]'))){var r=findRemote(card.dataset.rid);if(r)gemini(r);return}
+});
+function answer(card,btn){
+  var kind=card.dataset.kind,id=card.dataset.card,sub=btn.closest('[data-sub]'),box=sub||card,x,ok,j=+btn.dataset.ans;
+  if(box.dataset.done)return;box.dataset.done=1;
+  if(kind==='structure'){x=BANK.structure[+id.slice(1)]}
+  else if(kind==='written'){x=BANK.written[+id.slice(1)]}
+  else if(kind==='reading'){x=BANK.reading[+id.slice(1)].s[+sub.dataset.sub]}
+  ok=j===x.a;
+  box.querySelectorAll('[data-ans]').forEach(function(o){var k=+o.dataset.ans;o.disabled=true;if(k===x.a)o.classList.add('ok');else if(k===j)o.classList.add('no')});
+  box.insertAdjacentHTML('beforeend','<div class="expl" style="margin-top:8px"><span class="verdict">'+(ok?'Benar!':'Belum tepat.')+'</span> '+(ok?'':'Jawabannya <b>'+'ABCD'[x.a]+'</b>. ')+esc(x.e)+'</div>');
+  record(kind,ok);
+  if(kind!=='reading')srsMark(id,ok);
+  else{var subs=card.querySelectorAll('[data-sub]'),done=card.querySelectorAll('[data-sub][data-done]');if(done.length===subs.length){var allOk=!card.querySelector('.opt.no');srsMark(id,allOk)}}
 }
 
-/* ---------- feed ---------- */
+/* ================= suara bahasa Inggris ================= */
+function say(text){if(!('speechSynthesis' in window)){toast('Suara tidak didukung di browser ini');return}
+  speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;
+  var v=speechSynthesis.getVoices().filter(function(v){return /^en(-|_)US/i.test(v.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function words(s){return String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean)}
+function speakTest(card,btn){
+  if(!SR){toast('Pengenal suara tidak tersedia. Coba di Chrome Android.');return}
+  var target=BANK.speaking[+card.dataset.card.slice(1)],r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;
+  btn.textContent='Mendengarkan…';btn.disabled=true;
+  r.onresult=function(e){var said=e.results[0][0].transcript,tw=words(target),sw=words(said),pool=sw.slice(),hits=0;
+    var html=tw.map(function(w){var k=pool.indexOf(w);if(k>=0){pool.splice(k,1);hits++;return '<span class="hit">'+esc(w)+'</span>'}return '<span class="miss">'+esc(w)+'</span>'}).join(' ');
+    var score=Math.round(100*hits/tw.length),d=day();d.spk[0]++;d.spk[1]+=score;saveState();srsMark(card.dataset.card,score>=80);
+    card.querySelector('.spkres').innerHTML='<div class="expl"><span class="verdict">'+score+'% terbaca</span><br><span class="spk">'+html+'</span><div class="hint">Yang terdengar: "'+esc(said)+'". Kata bergaris bawah bergelombang belum terbaca. Ini hanya perkiraan dari pengenal suara Chrome, bukan penilaian pengucapan yang akurat.</div></div>'};
+  r.onerror=function(e){toast(e.error==='not-allowed'?'Izin mikrofon ditolak':'Suara tidak terbaca, coba lagi')};
+  r.onend=function(){btn.textContent='Ucapkan lagi';btn.disabled=false};
+  try{r.start()}catch(e){btn.disabled=false}
+}
+
+/* ================= ceramah → Gemini ================= */
+function gemini(it){
+  var prompt='Ringkas ceramah di video YouTube ini dalam bahasa Indonesia, dalam poin-poin singkat:\n'+
+    '1) tema utama, 2) dalil (ayat/hadits) yang disebutkan beserta rujukannya sebagaimana diucapkan penceramah, 3) pelajaran praktis.\n'+
+    'Jangan menambahkan dalil atau pendapat yang tidak ada di video. Tandai bagian yang kamu tidak yakin.\n'+
+    'Judul: '+it.title+'\nVideo: '+it.link;
+  var go=function(){window.open('https://gemini.google.com/app','_blank','noopener')};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(function(){toast('Perintah disalin. Tempel di Gemini.');setTimeout(go,700)},function(){toast('Gagal menyalin');go()})}else go();
+}
+
+/* ================= ambil feed dari Apps Script ================= */
+function loadRemote(force){
+  if(!st.script)return Promise.resolve();
+  if(!force&&remote.fetched&&Date.now()-remote.fetched<30*60e3)return Promise.resolve();
+  var url=st.script+(st.script.indexOf('?')>=0?'&':'?')+(force?'refresh=1':'t='+Date.now());
+  var ctl=('AbortController' in window)?new AbortController():null;var to=setTimeout(function(){if(ctl)ctl.abort()},25000);
+  return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
+    clearTimeout(to);if(!j||!Array.isArray(j.items))throw new Error('format tidak dikenali');
+    remote={items:j.items,errors:j.errors||[],updated:j.updated||'',fetched:Date.now()};writeJSON(RKEY,remote);
+    var keep={};j.items.forEach(function(x){if(st.seen[x.id])keep[x.id]=st.seen[x.id]});st.seen=keep;saveState();
+  }).catch(function(err){clearTimeout(to);remote.lastError=String(err&&err.message||err);toast('Feed gagal dimuat: '+remote.lastError)});
+}
+function remoteInfo(){
+  var n=(remote.items||[]).length,unseen=(remote.items||[]).filter(function(x){return !st.seen[x.id]}).length;
+  var s=st.script?(n?n+' bacaan dari sumber, '+unseen+' belum dibuka. Diperbarui '+(remote.fetched?when(remote.fetched):'-')+'.':'Belum ada data dari sumber.'):'Belum diatur. Tanpa ini, feed hanya berisi latihan bahasa Inggris.';
+  if(remote.errors&&remote.errors.length)s+=' Sumber bermasalah: '+remote.errors.map(function(e){return e.feed+' ('+e.error+')'}).join(', ')+'.';
+  if(remote.lastError)s+=' Error terakhir: '+remote.lastError+'.';
+  $('remoteInfo').textContent=s;
+}
+$('btnScript').onclick=function(){
+  var u=$('inScript').value.trim();
+  if(u&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){toast('Alamat harus dari script.google.com');return}
+  st.script=u;saveState();if(!u){remoteInfo();return}
+  $('btnScript').textContent='Memuat…';remote.lastError='';
+  loadRemote(true).then(function(){$('btnScript').textContent='Simpan alamat & muat feed';remoteInfo();if(!remote.lastError)toast('Feed dimuat: '+(remote.items||[]).length+' bacaan')});
+};
+
+/* ================= progres ================= */
+function sumAns(type){var ok=0,n=0;Object.keys(st.days).forEach(function(k){var a=(st.days[k].ans||{})[type];if(a){ok+=a[0];n+=a[1]}});return [ok,n]}
+function pct(a){return a[1]?Math.round(100*a[0]/a[1])+'%':'–'}
+function updateFeedSub(){if(state.view!=='feed')return;var m=Math.floor(day().sec/60);$('feedSub').textContent='Hari ini '+m+' menit di Quiet Room. Gulir pelan-pelan, setiap kartu mengajarkan satu hal.'}
+function renderProg(){
+  var start=new Date(st.start+'T00:00:00'),now=new Date(),dn=Math.floor((new Date(todayKey()+'T00:00:00')-start)/864e5)+1,left=Math.max(0,60-dn);
+  $('progSub').textContent='Hari ke-'+dn+' dari 60 menuju target TOEFL ITP 550 · sisa '+left+' hari';
+  var d=day(),todayAns=Object.keys(d.ans).reduce(function(s,k){return [s[0]+d.ans[k][0],s[1]+d.ans[k][1]]},[0,0]);
+  var S=sumAns('structure'),W=sumAns('written'),R=sumAns('reading'),V=sumAns('vocab');
+  var vMaster=BANK.vocab.filter(function(_,i){var s=st.srs['v'+i];return s&&s.b>=2}).length;
+  var spk=Object.keys(st.days).reduce(function(s,k){var a=st.days[k].spk||[0,0];return [s[0]+a[0],s[1]+a[1]]},[0,0]);
+  var bars='',max=1,days7=[];for(var i=6;i>=0;i--){var dd=new Date(now.getTime()-i*864e5),k=todayKey(dd),m=Math.floor(((st.days[k]||{}).sec||0)/60);days7.push([HARI[dd.getDay()].slice(0,3),m]);max=Math.max(max,m)}
+  bars=days7.map(function(x){return '<div><small>'+x[1]+'</small><span style="height:'+Math.max(2,Math.round(56*x[1]/max))+'px"></span>'+x[0]+'</div>'}).join('');
+  $('progBody').innerHTML='<div class="stats">'+
+   '<div class="stat"><div class="n">'+Math.floor(d.sec/60)+'</div><div class="t">menit hari ini</div></div>'+
+   '<div class="stat"><div class="n">'+todayAns[1]+'</div><div class="t">soal hari ini · benar '+pct(todayAns)+'</div></div>'+
+   '<div class="stat wide"><div class="t">Menit per hari (7 hari terakhir)</div><div class="week">'+bars+'</div></div>'+
+   '<div class="stat"><div class="n">'+pct(S)+'</div><div class="t">Structure · '+S[1]+' soal</div></div>'+
+   '<div class="stat"><div class="n">'+pct(W)+'</div><div class="t">Written Expression · '+W[1]+' soal</div></div>'+
+   '<div class="stat"><div class="n">'+pct(R)+'</div><div class="t">Reading · '+R[1]+' soal</div></div>'+
+   '<div class="stat"><div class="n">'+(spk[0]?Math.round(spk[1]/spk[0])+'%':'–')+'</div><div class="t">Latihan bicara · '+spk[0]+' kali</div></div>'+
+   '<div class="stat wide"><div class="t">Kosakata dikuasai: '+vMaster+' dari '+BANK.vocab.length+'</div><div class="meter"><i style="width:'+Math.round(100*vMaster/Math.max(1,BANK.vocab.length))+'%"></i></div></div>'+
+   '</div><div class="hint" style="padding:10px 20px 0">Persentase ini dari soal latihan di Quiet Room, bukan prediksi skor TOEFL resmi. Bagian Listening belum ada soalnya; gunakan audio VOA Learning English di feed untuk melatihnya.</div>';
+  $('inScript').value=st.script||'';remoteInfo();
+  $('storageInfo').textContent=db.posts.length+' catatan dan progres belajar tersimpan di HP ini. Ekspor cadangan sesekali.';
+}
+
+/* ================= catatan ================= */
+var state={view:'feed',filter:'semua',topic:null,edit:null,mode:'pikiran',start:null,topics:[]};
 var FILTERS=[['semua','Semua'],['pikiran','Pikiran'],['simpanan','Simpanan'],['tanda','Ditandai']];
-function renderFilters(){
-  $('filters').innerHTML=FILTERS.map(function(f){
-    return '<button class="chip'+(state.filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>'}).join('');
-}
-function renderFeed(){
-  renderFilters();
-  var tf=$('topicFilter');
-  if(state.topic){tf.hidden=false;tf.innerHTML='Topik: <b>#'+esc(state.topic)+'</b> <button data-clear="1">hapus filter</button>'}else{tf.hidden=true}
+function allTopics(){var c={};db.posts.forEach(function(p){(p.topics||[]).forEach(function(t){c[t]=(c[t]||0)+1})});return Object.keys(c).sort(function(a,b){return c[b]-c[a]||a.localeCompare(b)})}
+function renderNotes(){
+  $('filters').innerHTML=FILTERS.map(function(f){return '<button class="chip'+(state.filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</button>'}).join('');
+  var tps=allTopics();$('topicChipsBar').innerHTML=tps.map(function(t){return '<button class="chip'+(state.topic===t?' on':'')+'" data-tp="'+esc(t)+'">#'+esc(t)+'</button>'}).join('');
+  $('topicChipsBar').style.display=tps.length?'flex':'none';
   var list=db.posts.slice().sort(function(a,b){return b.created-a.created}).filter(function(p){
-    if(state.filter==='pikiran'&&p.type!=='pikiran')return false;
-    if(state.filter==='simpanan'&&p.type!=='simpanan')return false;
-    if(state.filter==='tanda'&&!p.marked)return false;
-    if(state.topic&&(p.topics||[]).indexOf(state.topic)<0)return false;
-    return true;
-  });
-  if(!list.length){
-    $('feed').innerHTML='<div class="empty">'+(db.posts.length?'Belum ada catatan di filter ini.':'Feed masih kosong.<br>Mulai dengan <b>Tulis</b> pikiranmu, atau bagikan video dari TikTok/Instagram/YouTube ke Quiet Room.')+'</div>';
-    return;
-  }
-  $('feed').innerHTML=list.map(function(p){
-    var isS=p.type==='simpanan';
-    var h='<button class="card" data-id="'+p.id+'"><div class="meta"><span class="tag'+(isS?' simpan':'')+'">'+(isS?'Simpanan':'Pikiran')+'</span><span>'+(isS&&p.source?'dari '+esc(p.source)+' · ':'')+when(p.created)+'</span>'+(p.marked?'<span class="mark">ditandai</span>':'')+'</div>';
-    if(isS&&(p.url||p.sharedTitle))h+='<div class="link">'+esc(p.sharedTitle||'')+(p.sharedTitle&&p.url?'<br>':'')+(p.url?'<span style="color:#62625E">'+esc(p.url)+'</span>':'')+'</div>';
+    if(state.filter==='pikiran'&&p.type!=='pikiran')return false;if(state.filter==='simpanan'&&p.type!=='simpanan')return false;
+    if(state.filter==='tanda'&&!p.marked)return false;if(state.topic&&(p.topics||[]).indexOf(state.topic)<0)return false;return true});
+  if(!list.length){$('notes').innerHTML='<div class="empty">'+(db.posts.length?'Belum ada catatan di filter ini.':'Belum ada catatan.<br>Tekan <b>Catat</b> di kartu feed, atau <b>Tulis</b> pikiranmu.')+'</div>';return}
+  $('notes').innerHTML=list.map(function(p){var isS=p.type==='simpanan',u=safeUrl(p.url);
+    var h='<div class="card" data-id="'+p.id+'"><div class="meta"><span class="tag'+(isS?' dash':'')+'">'+(isS?'Simpanan':'Pikiran')+'</span><span>'+(isS&&p.source?'dari '+esc(p.source)+' · ':'')+when(p.created)+'</span>'+(p.marked?'<span class="mark">ditandai</span>':'')+'</div>';
+    if(isS&&p.sharedTitle)h+='<div><b>'+esc(p.sharedTitle)+'</b></div>';
     if(p.text)h+='<div class="body">'+(isS?'<b>Yang saya dapat:</b> ':'')+esc(p.text)+'</div>';
-    if(p.topics&&p.topics.length)h+='<div class="topics">'+p.topics.map(function(t){return '#'+esc(t)}).join(' ')+'</div>';
-    return h+'</button>';
-  }).join('');
+    if(p.topics&&p.topics.length)h+='<div class="meta">'+p.topics.map(function(t){return '#'+esc(t)}).join(' ')+'</div>';
+    h+='<div class="acts">'+(u?'<a class="act" target="_blank" rel="noopener" href="'+esc(u)+'">Buka tautan</a>':'')+'<button class="act" data-edit="1">Ubah</button></div>';
+    return h+'</div>'}).join('');
 }
-$('filters').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;state.filter=b.dataset.f;renderFeed()});
-$('topicFilter').addEventListener('click',function(e){if(e.target.closest('[data-clear]')){state.topic=null;renderFeed()}});
-$('feed').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)openEditor(null,c.dataset.id)});
+$('filters').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;state.filter=b.dataset.f;renderNotes()});
+$('topicChipsBar').addEventListener('click',function(e){var b=e.target.closest('[data-tp]');if(!b)return;state.topic=state.topic===b.dataset.tp?null:b.dataset.tp;renderNotes()});
+$('notes').addEventListener('click',function(e){if(e.target.closest('[data-edit]')){openEditor(null,e.target.closest('.card').dataset.id)}});
 
-/* ---------- topik ---------- */
-function renderTopics(){
-  var stat={};db.posts.forEach(function(p){(p.topics||[]).forEach(function(t){stat[t]=stat[t]||{p:0,s:0};stat[t][p.type==='simpanan'?'s':'p']++})});
-  var names=allTopics();
-  if(!names.length){$('topicList').innerHTML='<div class="empty">Belum ada topik. Topik muncul setelah kamu memberi topik pada catatan.</div>'}
-  else $('topicList').innerHTML=names.map(function(t){var s=stat[t];
-    return '<button class="trow" data-t="'+esc(t)+'"><span class="hash">#</span><span style="flex:1"><span class="tname">'+esc(t)+'</span><br><span class="tcount">'+s.p+' pikiran · '+s.s+' simpanan</span></span></button>'}).join('');
-  var n=db.posts.length;
-  $('storageInfo').textContent=n+' catatan tersimpan di HP ini. Data hilang kalau data situs Chrome dihapus, jadi ekspor cadangan sesekali.';
-}
-$('topicList').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;state.topic=b.dataset.t;state.filter='semua';show('feed')});
-
-/* ---------- navigasi ---------- */
+/* ================= navigasi ================= */
 function show(v){
-  state.view=v;
-  $('v-feed').classList.toggle('on',v==='feed');$('v-topik').classList.toggle('on',v==='topik');
-  $('tabFeed').classList.toggle('on',v==='feed');$('tabTopik').classList.toggle('on',v==='topik');
-  $('dock').style.display=v==='feed'?'flex':'none';
-  if(v==='feed')renderFeed();else renderTopics();
+  state.view=v;['feed','notes','prog'].forEach(function(x){$('v-'+x).classList.toggle('on',x===v)});
+  $('tabFeed').classList.toggle('on',v==='feed');$('tabNotes').classList.toggle('on',v==='notes');$('tabProg').classList.toggle('on',v==='prog');
+  $('dock').style.display=v==='notes'?'flex':'none';
+  if(v==='notes')renderNotes();if(v==='prog')renderProg();if(v==='feed')updateFeedSub();
   window.scrollTo(0,0);
 }
-$('tabFeed').onclick=function(){show('feed')};
-$('tabTopik').onclick=function(){show('topik')};
+$('tabFeed').onclick=function(){show('feed')};$('tabNotes').onclick=function(){show('notes')};$('tabProg').onclick=function(){show('prog')};
 
-/* ---------- editor ---------- */
+/* ================= editor ================= */
 var STARTERS=['Kepikiran: ','Mau belajar: ','Pertanyaan: '];
-function renderStarters(){
-  $('starters').innerHTML=STARTERS.map(function(s,i){return '<button class="chip'+(state.start===i?' on':'')+'" data-s="'+i+'">'+s.replace(': ','…')+'</button>'}).join('');
-}
-$('starters').addEventListener('click',function(e){
-  var b=e.target.closest('[data-s]');if(!b)return;var i=+b.dataset.s,ta=$('inText');
-  var cur=ta.value;STARTERS.forEach(function(s){if(cur.indexOf(s)===0)cur=cur.slice(s.length)});
-  ta.value=STARTERS[i]+cur;state.start=i;renderStarters();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
-});
-function renderTopicChips(){
-  var names=allTopics();state.topics.forEach(function(t){if(names.indexOf(t)<0)names.unshift(t)});
-  $('topicChips').innerHTML=names.map(function(t){return '<button class="chip'+(state.topics.indexOf(t)>=0?' on':'')+'" data-t="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+'<button class="chip new" data-new="1">+ Topik baru</button>';
-}
-$('topicChips').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;
+function renderStarters(){$('starters').innerHTML=STARTERS.map(function(s,i){return '<button class="chip'+(state.start===i?' on':'')+'" data-s="'+i+'">'+s.replace(': ','…')+'</button>'}).join('')}
+$('starters').addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(!b)return;var i=+b.dataset.s,ta=$('inText'),cur=ta.value;
+  STARTERS.forEach(function(s){if(cur.indexOf(s)===0)cur=cur.slice(s.length)});ta.value=STARTERS[i]+cur;state.start=i;renderStarters();ta.focus()});
+function renderTopicChips(){var names=allTopics();state.topics.forEach(function(t){if(names.indexOf(t)<0)names.unshift(t)});
+  $('topicChips').innerHTML=names.map(function(t){return '<button class="chip'+(state.topics.indexOf(t)>=0?' on':'')+'" data-t="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+'<button class="chip new" data-new="1">+ Topik baru</button>'}
+$('topicChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.new){$('newTopicRow').hidden=false;$('inTopic').focus();return}
-  var t=b.dataset.t,i=state.topics.indexOf(t);if(i>=0)state.topics.splice(i,1);else state.topics.push(t);renderTopicChips();
-});
-function addTopic(){var t=slug($('inTopic').value);if(!t){toast('Nama topik belum diisi');return}
-  if(state.topics.indexOf(t)<0)state.topics.push(t);$('inTopic').value='';$('newTopicRow').hidden=true;renderTopicChips()}
-$('btnAddTopic').onclick=addTopic;
-$('inTopic').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addTopic()}});
-
+  var t=b.dataset.t,i=state.topics.indexOf(t);if(i>=0)state.topics.splice(i,1);else state.topics.push(t);renderTopicChips()});
+function addTopic(){var t=slug($('inTopic').value);if(!t){toast('Nama topik belum diisi');return}if(state.topics.indexOf(t)<0)state.topics.push(t);$('inTopic').value='';$('newTopicRow').hidden=true;renderTopicChips()}
+$('btnAddTopic').onclick=addTopic;$('inTopic').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addTopic()}});
 function openEditor(mode,id,shared){
-  var p=id?db.posts.find(function(x){return x.id===id}):null;
-  state.edit=p?p.id:null;state.mode=p?p.type:mode;state.start=null;
-  state.topics=p?(p.topics||[]).slice():[];
+  var p=id?db.posts.filter(function(x){return x.id===id})[0]:null;
+  state.edit=p?p.id:null;state.mode=p?p.type:mode;state.start=null;state.topics=p?(p.topics||[]).slice():(shared&&shared.topics?shared.topics.slice():[]);
   var isS=state.mode==='simpanan';
   $('sheetTitle').textContent=p?'Ubah catatan':(isS?'Simpan ke Quiet Room':'Tulis pikiran');
   $('grpLink').hidden=!isS;$('grpStart').hidden=isS;
   $('lblText').textContent=isS?'Yang saya dapat (satu kalimat)':'Apa yang sedang kamu pikirkan?';
   $('textHint').textContent=isS?'Ini yang membuat ilmunya menempel.':'Singkat saja, seperti status.';
   $('inText').placeholder=isS?'Contoh: satu catatan sebaiknya berisi satu ide':'';
-  $('inText').value=p?p.text||'':'';
-  $('inLink').value=p?p.url||'':(shared?shared.url:'');
-  var st=p?p.sharedTitle:(shared?shared.title:'');$('linkTitle').textContent=st||'';$('linkTitle').dataset.title=st||'';
-  $('shareNote').hidden=!shared;
-  $('inMark').checked=p?!!p.marked:false;
-  $('btnDelete').hidden=!p;
-  $('btnSave').textContent=p?'Simpan perubahan':(isS?'Simpan':'Posting ke feed');
-  $('newTopicRow').hidden=true;
-  renderStarters();renderTopicChips();
-  $('sheet').classList.add('open');document.body.style.overflow='hidden';
+  $('inText').value=p?p.text||'':'';$('inLink').value=p?p.url||'':(shared?shared.url||'':'');
+  var t=p?p.sharedTitle:(shared?shared.title:'');$('linkTitle').textContent=t||'';$('linkTitle').dataset.title=t||'';
+  $('shareNote').hidden=!shared;$('inMark').checked=p?!!p.marked:false;$('btnDelete').hidden=!p;
+  $('btnSave').textContent=p?'Simpan perubahan':(isS?'Simpan':'Posting');$('newTopicRow').hidden=true;
+  renderStarters();renderTopicChips();$('sheet').classList.add('open');document.body.style.overflow='hidden';
   setTimeout(function(){(isS&&!$('inLink').value?$('inLink'):$('inText')).focus()},60);
 }
-function closeEditor(){stopVoice();$('sheet').classList.remove('open');document.body.style.overflow='';}
-$('btnClose').onclick=closeEditor;
-$('btnTulis').onclick=function(){openEditor('pikiran')};
-$('btnSimpan').onclick=function(){openEditor('simpanan')};
-
+function closeEditor(){stopVoice();$('sheet').classList.remove('open');document.body.style.overflow=''}
+$('btnClose').onclick=closeEditor;$('btnTulis').onclick=function(){openEditor('pikiran')};$('btnSimpan').onclick=function(){openEditor('simpanan')};
 $('btnSave').onclick=function(){
-  var text=$('inText').value.trim(),isS=state.mode==='simpanan';
-  var url=isS?($('inLink').value.trim()):'';
+  var text=$('inText').value.trim(),isS=state.mode==='simpanan',url=isS?$('inLink').value.trim():'';
   if(isS&&url&&!/^https?:\/\//i.test(url))url='https://'+url;
   if(!text&&!url){toast(isS?'Isi tautan atau satu kalimat dulu':'Tulisannya masih kosong');return}
-  var STR=STARTERS.map(function(s){return s.trim()});
-  if(!isS&&STR.indexOf(text)>=0){toast('Tulisannya masih kosong');return}
-  var p=state.edit?db.posts.find(function(x){return x.id===state.edit}):null;
+  if(!isS&&STARTERS.map(function(s){return s.trim()}).indexOf(text)>=0){toast('Tulisannya masih kosong');return}
+  var wasEdit=!!state.edit,p=wasEdit?db.posts.filter(function(x){return x.id===state.edit})[0]:null;
   if(!p){p={id:uid(),type:state.mode,created:Date.now()};db.posts.push(p)}
   p.text=text;p.topics=state.topics.slice();p.marked=$('inMark').checked;p.updated=Date.now();
   if(isS){p.url=url;p.source=url?sourceOf(url):'';p.sharedTitle=$('linkTitle').dataset.title||''}
-  if(!persist())return;
-  closeEditor();state.filter='semua';state.topic=null;show('feed');toast(state.edit?'Perubahan disimpan':'Tersimpan di feed');
+  if(!persist())return;closeEditor();if(state.view==='notes')renderNotes();toast(wasEdit?'Perubahan disimpan':'Tersimpan di Catatan');
 };
-$('btnDelete').onclick=function(){
-  if(!state.edit)return;
-  if(!confirm('Hapus catatan ini? Tidak bisa dibatalkan.'))return;
-  db.posts=db.posts.filter(function(x){return x.id!==state.edit});persist();closeEditor();show(state.view);toast('Catatan dihapus');
-};
+$('btnDelete').onclick=function(){if(!state.edit)return;if(!confirm('Hapus catatan ini? Tidak bisa dibatalkan.'))return;
+  db.posts=db.posts.filter(function(x){return x.id!==state.edit});persist();closeEditor();renderNotes();toast('Catatan dihapus')};
 
-/* ---------- suara (Chrome Android) ---------- */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
-if(SR){$('btnVoice').hidden=false}
+/* suara untuk menulis (bahasa Indonesia) */
+var rec=null;if(SR)$('btnVoice').hidden=false;
 function stopVoice(){if(rec){try{rec.stop()}catch(e){}rec=null;$('btnVoice').classList.remove('on');$('btnVoice').textContent='Suara'}}
-$('btnVoice').onclick=function(){
-  if(rec){stopVoice();return}
-  rec=new SR();rec.lang='id-ID';rec.interimResults=false;rec.continuous=false;
-  var base=$('inText').value;
+$('btnVoice').onclick=function(){if(rec){stopVoice();return}rec=new SR();rec.lang='id-ID';rec.interimResults=false;var base=$('inText').value;
   rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('inText').value=(base?base.replace(/\s*$/,' '):'')+t};
-  rec.onerror=function(e){toast(e.error==='not-allowed'?'Izin mikrofon ditolak':'Suara tidak terbaca, coba lagi')};
-  rec.onend=function(){stopVoice()};
-  try{rec.start();$('btnVoice').classList.add('on');$('btnVoice').textContent='Berhenti'}catch(e){stopVoice()}
-};
+  rec.onerror=function(e){toast(e.error==='not-allowed'?'Izin mikrofon ditolak':'Suara tidak terbaca, coba lagi')};rec.onend=function(){stopVoice()};
+  try{rec.start();$('btnVoice').classList.add('on');$('btnVoice').textContent='Berhenti'}catch(e){stopVoice()}};
 
-/* ---------- ekspor / impor ---------- */
+/* ================= cadangan ================= */
 $('btnExport').onclick=function(){
-  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
-  var d=new Date(),n=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quiet-room-cadangan-'+n+'.json';
-  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
-};
+  var data={app:'quiet-room',v:2,exported:new Date().toISOString(),posts:db.posts,state:st};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='quiet-room-cadangan-'+todayKey()+'.json';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('btnImport').onclick=function(){$('fileImport').click()};
-$('fileImport').onchange=function(){
-  var f=this.files[0];if(!f)return;var r=new FileReader();
-  r.onload=function(){
-    try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.posts))throw 0;
-      var have={},added=0;db.posts.forEach(function(p){have[p.id]=1});
-      d.posts.forEach(function(p){if(p&&p.id&&!have[p.id]&&(p.type==='pikiran'||p.type==='simpanan')){db.posts.push(p);added++}});
-      persist();renderTopics();toast(added+' catatan ditambahkan dari cadangan');
-    }catch(e){toast('File cadangan tidak dikenali')}
-  };
-  r.readAsText(f);this.value='';
-};
+$('fileImport').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.posts))throw 0;
+    var have={},added=0;db.posts.forEach(function(p){have[p.id]=1});
+    d.posts.forEach(function(p){if(p&&p.id&&!have[p.id]&&(p.type==='pikiran'||p.type==='simpanan')){db.posts.push(p);added++}});persist();
+    if(d.state&&d.state.days){Object.keys(d.state.days).forEach(function(k){if(!st.days[k])st.days[k]=d.state.days[k]});
+      Object.keys(d.state.srs||{}).forEach(function(k){if(!st.srs[k])st.srs[k]=d.state.srs[k]});if(d.state.start&&d.state.start<st.start)st.start=d.state.start;if(!st.script&&d.state.script)st.script=d.state.script;saveState()}
+    renderProg();toast(added+' catatan ditambahkan dari cadangan')}catch(e){toast('File cadangan tidak dikenali')}};r.readAsText(f);this.value=''};
 
-/* ---------- terima dari menu Bagikan ---------- */
-function handleShare(){
-  var q=new URLSearchParams(location.search);
-  if(!q.has('title')&&!q.has('text')&&!q.has('url'))return;
-  var title=q.get('title')||'',text=q.get('text')||'',url=q.get('url')||'';
-  if(!url)url=findUrl(text)||findUrl(title);
-  var rest=text;if(url)rest=rest.split(url).join(' ');rest=rest.replace(/\s+/g,' ').trim();
-  var desc=rest||title;if(desc===url)desc='';
-  history.replaceState(null,'',location.pathname);
-  openEditor('simpanan',null,{url:url,title:desc.slice(0,200)});
-}
+/* ================= menu Bagikan ================= */
+function handleShare(){var q=new URLSearchParams(location.search);if(!q.has('title')&&!q.has('text')&&!q.has('url'))return;
+  var title=q.get('title')||'',text=q.get('text')||'',url=q.get('url')||'';if(!url)url=findUrl(text)||findUrl(title);
+  var rest=text;if(url)rest=rest.split(url).join(' ');rest=rest.replace(/\s+/g,' ').trim();var desc=rest||title;if(desc===url)desc='';
+  history.replaceState(null,'',location.pathname);show('notes');openEditor('simpanan',null,{url:url,title:desc.slice(0,200)})}
 
-/* ---------- mulai ---------- */
-show('feed');
-handleShare();
+/* ================= mulai ================= */
+saveState();renderFeedFilters();appendCards(8);show('feed');handleShare();
+loadRemote(false).then(function(){if(state.view==='feed'&&(remote.items||[]).length&&!document.querySelector('[data-rid]')){resetFeed()}});
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
 </script>
