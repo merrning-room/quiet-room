@@ -54,8 +54,7 @@
     if (/[?&](title|text|url)=/.test(location.search)) return;
     var d = new Date(), hj = Q.hijriText ? Q.hijriText(d) : '';
     var c = document.createElement('div'); c.id = 'cover'; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Buka buku');
-    c.innerHTML = '<div class="cv"><div class="cvframe"><div class="cvsmall">buku catatan</div><div class="cvtitle">Quiet Room</div><div class="cvline"></div><div class="cvsub">ruang tenang untuk belajar, ibadah, dan berpikir</div>' +
-      '<div class="cvdate">' + esc(Q.longDate(d)) + (hj ? '<br>' + esc(hj) : '') + '</div><div class="cvtap">ketuk untuk membuka</div></div></div><div class="cvpages"></div>';
+    c.innerHTML = '<div class="cv"><img class="cvimg" src="cover.jpg" alt="Sampul Quiet Room: catatan harian, kursi dan meja di dekat jendela"><div class="cvdate2">' + esc(Q.longDate(d)) + (hj ? ' <span>•</span> ' + esc(hj) : '') + '</div><div class="cvtap">ketuk untuk membuka</div></div><div class="cvpages"></div>';
     document.body.appendChild(c); document.body.classList.add('covered');
     var opened = false;
     function open() { if (opened) return; opened = true; rustle(true); c.classList.add('opening'); document.body.classList.remove('covered'); setTimeout(function () { c.remove(); }, reduce ? 10 : 950); }
