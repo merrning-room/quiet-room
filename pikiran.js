@@ -24,7 +24,7 @@
       '<div class="acts"><button class="act pri" id="pSave">Simpan</button></div></div>';
     h += '<div class="chips">' + BINS.map(function (b) { var n = count(b[0]); return '<button class="chip' + (bin === b[0] ? ' on' : '') + '" data-bin="' + b[0] + '">' + b[1] + (n ? ' (' + n + ')' : '') + '</button>'; }).join('') + '</div>';
     var list = P.items.filter(function (x) { return bin === 'timbang' ? !!x.cbt : x.bin === bin; }).sort(function (a, b) { return b.created - a.created; });
-    if (!list.length) h += '<div class="empty">' + ({baru: 'Belum ada yang perlu dipilah. Kepala lagi lega?', kerjakan: 'Pikiran yang perlu dikerjakan akan muncul di sini. Di tahap berikutnya bisa langsung dijadikan tugas.', pelajari: 'Hal yang ingin kamu pelajari lebih lanjut.', simpan: 'Pikiran yang ingin disimpan untuk nanti.', lepaskan: 'Pikiran yang sudah kamu lepaskan. Tetap tercatat, tapi tidak perlu dipikirkan lagi.', timbang: 'Belum ada catatan timbang ulang.'}[bin]) + '</div>';
+    if (!list.length) h += '<div class="empty">' + ({baru: 'Belum ada yang perlu dipilah. Kepala lagi lega?', kerjakan: 'Pikiran yang perlu dikerjakan akan muncul di sini, dan bisa langsung dijadikan tugas.', pelajari: 'Hal yang ingin kamu pelajari lebih lanjut.', simpan: 'Pikiran yang ingin disimpan untuk nanti.', lepaskan: 'Pikiran yang sudah kamu lepaskan. Tetap tercatat, tapi tidak perlu dipikirkan lagi.', timbang: 'Belum ada catatan timbang ulang.'}[bin]) + '</div>';
     h += list.map(card).join('');
     if (bin === 'baru' && list.length) h += '<div class="hint">Pilah tiap pikiran: <b>Kerjakan</b> kalau perlu tindakan, <b>Pelajari</b> kalau ingin tahu lebih, <b>Simpan</b> untuk nanti, <b>Lepaskan</b> kalau tidak perlu dipikirkan lagi.</div>';
     $('pikBody').innerHTML = h;
@@ -36,7 +36,7 @@
     if (x.cbt) c += '<details class="arti"><summary>Catatan timbang ulang' + (x.cbt.i1 != null && x.cbt.i2 != null ? ' · intensitas ' + x.cbt.i1 + ' → ' + x.cbt.i2 : '') + '</summary>' + cbtSummary(x.cbt) + '</details>';
     c += '<div class="acts">' + (x.bin === 'baru' ?
       '<button class="act pri" data-mv="kerjakan">Kerjakan</button><button class="act" data-mv="pelajari">Pelajari</button><button class="act" data-mv="simpan">Simpan</button><button class="act" data-mv="lepaskan">Lepaskan</button>' :
-      '<button class="act" data-mv="baru">Pilah ulang</button>') + '</div>';
+      '<button class="act" data-mv="baru">Pilah ulang</button>' + (x.bin === 'kerjakan' ? (x.taskId ? '<span class="hint" style="margin:0">✓ sudah jadi tugas</span>' : '<button class="act pri" data-totask="1">Jadikan tugas</button>') : '')) + '</div>';
     c += '<div class="acts"><button class="act' + (x.mood === 'berat' && !x.cbt ? ' pri' : '') + '" data-cbt="1">' + (x.cbt ? 'Ubah timbang ulang' : 'Timbang ulang pikiran ini') + '</button><button class="act" data-ai="gemini">Bahas di Gemini</button><button class="act" data-ai="claude">Bahas di Claude</button><button class="act" data-pdel="1">Hapus</button></div>';
     return c + '</div>';
   }
@@ -90,6 +90,7 @@
     var c = e.target.closest('[data-pid]'); if (!c) { if (e.target.id === 'cbtClose') closeCbt(); if (e.target.id === 'cbtSave') saveCbt(); return; }
     var x = P.items.filter(function (y) { return y.id === c.dataset.pid; })[0]; if (!x) return;
     if ((b = e.target.closest('[data-mv]'))) { x.bin = b.dataset.mv; x.sortedAt = Date.now(); save(); render(); Q.toast(b.dataset.mv === 'baru' ? 'Dikembalikan ke Belum dipilah' : 'Dipindah ke ' + b.textContent); return; }
+    if (e.target.closest('[data-totask]')) { if (!Q.addTask) return; var tk = Q.addTask(x.text.slice(0, 200), 'pribadi', ''); x.taskId = tk.id; save(); render(); Q.toast('Ditambahkan ke Tugas (label Pribadi, bisa diubah di sana)'); return; }
     if (e.target.closest('[data-cbt]')) { openCbt(x); return; }
     if ((b = e.target.closest('[data-ai]'))) { copyOpen(aiPrompt(x), b.dataset.ai === 'claude' ? 'https://claude.ai/new' : 'https://gemini.google.com/app'); return; }
     if (e.target.closest('[data-pdel]')) { if (!confirm('Hapus pikiran ini? Tidak bisa dibatalkan.')) return; P.items = P.items.filter(function (y) { return y.id !== x.id; }); save(); render(); return; }

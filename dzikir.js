@@ -104,6 +104,42 @@ doa: [
  {id:'wckeluar', t:'Keluar kamar mandi', ar:'غُفْرَانَكَ', la:'Gufrānak.', tr:'Aku memohon ampunan-Mu.', src:'HR. Abu Dawud dan Tirmidzi'}
 ],
 
+/* Shalat malam (tahajud & witir). Teks dicek terhadap sunnah.com (Des 2026). */
+tahajudInfo: {
+  tr:'Rasulullah ﷺ menyebut bahwa setiap malam, pada sepertiga malam terakhir, Allah turun ke langit dunia dan berfirman: siapa yang berdoa kepada-Ku akan Aku kabulkan, siapa yang meminta kepada-Ku akan Aku beri, siapa yang memohon ampun kepada-Ku akan Aku ampuni (makna hadis, diringkas).',
+  src:'HR. Bukhari no. 1145 dan Muslim no. 758'},
+tahajud: [
+ {id:'tjbangun', t:'Saat terbangun di malam hari', n:1,
+  ar:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، الْحَمْدُ لِلَّهِ، وَسُبْحَانَ اللَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، اللَّهُمَّ اغْفِرْ لِي',
+  la:'Lā ilāha illallāhu waḥdahū lā syarīka lah, lahul-mulku wa lahul-ḥamd, wa huwa \'alā kulli syai\'in qadīr. Al-ḥamdu lillāh, wa subḥānallāh, wa lā ilāha illallāh, wallāhu akbar, wa lā ḥaula wa lā quwwata illā billāh. Allāhummagfir lī.',
+  tr:'Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu. Segala puji bagi Allah, Mahasuci Allah, tidak ada tuhan selain Allah, Allah Mahabesar, tidak ada daya dan kekuatan kecuali dengan pertolongan Allah. Ya Allah, ampunilah aku.',
+  src:'HR. Bukhari no. 1154',
+  note:'Dalam hadis ini disebutkan: siapa yang terbangun di malam hari lalu membaca ini, kemudian berdoa, doanya dikabulkan; dan jika ia berwudu lalu shalat, shalatnya diterima.'},
+ {id:'tjdoa', t:'Doa shalat malam (dikenal sebagai doa tahajud)', n:1,
+  ar:'اللَّهُمَّ لَكَ الْحَمْدُ، أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ، لَكَ مُلْكُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ، أَنْتَ نُورُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ، أَنْتَ مَلِكُ السَّمَاوَاتِ وَالْأَرْضِ، وَلَكَ الْحَمْدُ، أَنْتَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَلِقَاؤُكَ حَقٌّ، وَقَوْلُكَ حَقٌّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمُحَمَّدٌ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ حَقٌّ، وَالسَّاعَةُ حَقٌّ، اللَّهُمَّ لَكَ أَسْلَمْتُ، وَبِكَ آمَنْتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، لَا إِلَهَ إِلَّا أَنْتَ',
+  la:'Allāhumma lakal-ḥamd, anta qayyimus-samāwāti wal-arḍi wa man fīhinn, wa lakal-ḥamd, laka mulkus-samāwāti wal-arḍi wa man fīhinn, wa lakal-ḥamd, anta nūrus-samāwāti wal-arḍi wa man fīhinn, wa lakal-ḥamd, anta malikus-samāwāti wal-arḍ, wa lakal-ḥamd, antal-ḥaqq, wa wa\'dukal-ḥaqq, wa liqā\'uka ḥaqq, wa qauluka ḥaqq, wal-jannatu ḥaqq, wan-nāru ḥaqq, wan-nabiyyūna ḥaqq, wa Muḥammadun ṣallallāhu \'alaihi wa sallama ḥaqq, was-sā\'atu ḥaqq. Allāhumma laka aslamtu, wa bika āmantu, wa \'alaika tawakkaltu, wa ilaika anabtu, wa bika khāṣamtu, wa ilaika ḥākamtu, fagfir lī mā qaddamtu wa mā akhkhartu, wa mā asrartu wa mā a\'lantu, antal-muqaddimu wa antal-mu\'akhkhir, lā ilāha illā anta.',
+  tr:'Ya Allah, bagi-Mu segala puji. Engkaulah penegak langit, bumi, dan semua yang ada di dalamnya. Bagi-Mu segala puji, milik-Mu kerajaan langit, bumi, dan isinya. Bagi-Mu segala puji, Engkau cahaya langit, bumi, dan isinya. Bagi-Mu segala puji, Engkau Raja langit dan bumi. Bagi-Mu segala puji, Engkaulah Yang Mahabenar, janji-Mu benar, pertemuan dengan-Mu benar, firman-Mu benar, surga benar, neraka benar, para nabi benar, Muhammad ﷺ benar, dan hari kiamat benar. Ya Allah, kepada-Mu aku berserah diri, kepada-Mu aku beriman, kepada-Mu aku bertawakal, kepada-Mu aku kembali, karena-Mu aku berbantah, dan kepada-Mu aku berhukum. Maka ampunilah dosaku yang telah lalu dan yang akan datang, yang tersembunyi dan yang tampak. Engkaulah Yang Mendahulukan dan Yang Mengakhirkan, tidak ada tuhan selain Engkau.',
+  src:'HR. Bukhari no. 1120 dan Muslim no. 769, dari Ibnu Abbas',
+  note:'Menurut hadis, Nabi ﷺ membaca doa ini ketika bangun untuk shalat malam (para ulama menjelaskan dibaca sebagai doa pembuka shalat). Di Indonesia doa ini sering dibaca setelah tahajud; isinya tetap sama.'},
+ {id:'tjqunut', t:'Qunut witir (boleh, tidak wajib)', n:1,
+  ar:'اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ',
+  la:'Allāhummahdinī fīman hadait, wa \'āfinī fīman \'āfait, wa tawallanī fīman tawallait, wa bārik lī fīmā a\'ṭait, wa qinī syarra mā qaḍait, fa innaka taqḍī wa lā yuqḍā \'alaik, wa innahū lā yażillu man wālait, tabārakta rabbanā wa ta\'ālait.',
+  tr:'Ya Allah, berilah aku petunjuk bersama orang yang Engkau beri petunjuk, berilah aku keselamatan bersama orang yang Engkau beri keselamatan, uruslah aku bersama orang yang Engkau urus, berkahilah apa yang Engkau berikan kepadaku, dan lindungilah aku dari keburukan yang Engkau tetapkan. Sesungguhnya Engkau yang menetapkan dan tidak ada yang dapat menetapkan atas-Mu. Tidak akan hina orang yang Engkau bela. Mahaberkah Engkau, wahai Tuhan kami, dan Mahatinggi.',
+  src:'HR. Abu Dawud no. 1425 (sahih menurut al-Albani), diajarkan Nabi ﷺ kepada al-Hasan bin Ali',
+  note:'Dibaca pada rakaat terakhir witir. Sebagian riwayat lain menambahkan "wa lā ya\'izzu man \'ādait"; di sini dipakai lafaz riwayat Abu Dawud.'},
+ {id:'tjakhir', t:'Doa di akhir witir', n:1,
+  ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لَا أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ',
+  la:'Allāhumma innī a\'ūżu biriḍāka min sakhaṭik, wa bimu\'āfātika min \'uqūbatik, wa a\'ūżu bika mink, lā uḥṣī ṡanā\'an \'alaik, anta kamā aṡnaita \'alā nafsik.',
+  tr:'Ya Allah, aku berlindung dengan rida-Mu dari murka-Mu, dengan ampunan-Mu dari hukuman-Mu, dan aku berlindung kepada-Mu dari-Mu. Aku tidak mampu menghitung pujian kepada-Mu; Engkau sebagaimana Engkau memuji diri-Mu sendiri.',
+  src:'HR. Abu Dawud no. 1427 (sahih menurut al-Albani), dari Ali bin Abi Thalib'},
+ {id:'tjquddus', t:'Dzikir setelah salam witir', n:3,
+  ar:'سُبْحَانَ الْمَلِكِ الْقُدُّوسِ',
+  la:'Subḥānal-malikil-quddūs.',
+  tr:'Mahasuci Raja Yang Mahasuci.',
+  src:'HR. Nasa\'i no. 1699 (sahih menurut Darussalam); juga HR. Abu Dawud no. 1430',
+  note:'Dibaca tiga kali setelah salam witir; bacaan ketiga dipanjangkan.'}
+],
+
 /* Bulan Rajab: tampil otomatis selama bulan Rajab (kalender Umm al-Qura di browser). */
 rajabInfo: {
   ar:'إِنَّ عِدَّةَ الشُّهُورِ عِندَ اللَّهِ اثْنَا عَشَرَ شَهْرًا فِي كِتَابِ اللَّهِ يَوْمَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ مِنْهَا أَرْبَعَةٌ حُرُمٌ ۚ ذَٰلِكَ الدِّينُ الْقَيِّمُ ۚ فَلَا تَظْلِمُوا فِيهِنَّ أَنفُسَكُمْ',

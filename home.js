@@ -93,6 +93,32 @@
       });
     }).catch(function () { return null; });
   }
+
+  /* Jadwal sebulan (untuk file kalender): resmi Kemenag bila bisa diambil, kalau tidak dihitung di HP. */
+  function monthTable(loc, y, m) {
+    if (!loc || !loc.prov || !loc.kab) return Promise.resolve(null);
+    return matchKab(loc.prov, loc.kab).then(function (kab) {
+      if (!kab) return null;
+      var ck = 'quietroom.jadwal.' + loc.prov + '.' + kab + '.' + y + '-' + m, c = Q.readJSON(ck, null);
+      if (c) return c;
+      return getJSON('https://equran.id/api/v2/shalat?provinsi=' + encodeURIComponent(loc.prov) + '&kabkota=' + encodeURIComponent(kab) + '&bulan=' + m + '&tahun=' + y)
+        .then(function (j) { var d = j.data || {}; var out = {kab: d.kabkota || kab, prov: d.provinsi || loc.prov, jadwal: d.jadwal || []}; if (out.jadwal.length) Q.writeJSON(ck, out); return out; });
+    }).catch(function () { return null; });
+  }
+  Q.monthPrayers = function (y, m) {
+    return locate(false).then(function (loc) {
+      loc = loc || def();
+      return monthTable(loc, y, m).then(function (o) {
+        var n = new Date(y, m, 0).getDate(), days = [], ok = o && o.jadwal && o.jadwal.length;
+        for (var d = 1; d <= n; d++) {
+          var date = new Date(y, m - 1, d), t = calcTimes(date, loc.lat, loc.lng), row = ok ? o.jadwal.filter(function (r) { return +r.tanggal === d || String(r.tanggal_lengkap || '').slice(-2) === pad(d); })[0] : null;
+          if (row) KEYS.forEach(function (k) { if (row[k]) t[k] = String(row[k]).slice(0, 5); });
+          days.push({date: y + '-' + pad(m) + '-' + pad(d), times: t});
+        }
+        return {src: ok ? 'Jadwal resmi Kemenag' : 'Dihitung di HP (kriteria Kemenag)', place: ok ? o.kab : (loc.kab || 'lokasimu'), days: days};
+      });
+    });
+  };
   var today = {times: null, src: '', place: ''};
   function refreshTimes(force) {
     var now = new Date();
@@ -281,7 +307,7 @@
   }
 
   /* =================== kejadian =================== */
-  var SOON = {tugas: 'Tugas', kalender: 'Kalender', fokus: 'Sesi fokus', sudoku: 'Sudoku harian'};
+  var SOON = {sudoku: 'Sudoku harian'};
   function go(where) {
     if (SOON[where]) { Q.toast(SOON[where] + ' hadir di tahap berikutnya'); return; }
     if (where === 'english') { Q.setFeedFilter('english'); Q.show('feed'); return; }
