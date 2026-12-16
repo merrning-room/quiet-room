@@ -35,7 +35,7 @@
   function card(x) {
     var c = '<div class="card' + (x.bin === 'lepaskan' ? ' done' : '') + '" data-pid="' + x.id + '">' + Q.head(x.bin === 'baru' ? 'Pikiran' : (BINS.filter(function (b) { return b[0] === x.bin; })[0] || ['', ''])[1], x.bin !== 'baru', '<span>' + Q.when(x.created) + '</span>' + moodTag(x.mood)) +
       '<div class="body">' + esc(x.text) + '</div>';
-    if (x.cbt) c += '<details class="arti"><summary>Catatan timbang ulang' + (x.cbt.i1 != null && x.cbt.i2 != null ? ' · intensitas ' + x.cbt.i1 + ' → ' + x.cbt.i2 : '') + '</summary>' + cbtSummary(x.cbt) + '</details>';
+    if (x.cbt) c += '<details class="arti"><summary>Catatan timbang ulang' + (x.cbt.i1 != null && x.cbt.i2 != null ? ' · intensitas ' + x.cbt.i1 + ' → ' + x.cbt.i2 : '') + '</summary>' + cbtSummary(x.cbt) + (x.cbt.seimbang && Q.addSugesti ? '<div class="acts"><button class="act" data-tosug="1">' + (x.sugId ? '✓ Sudah jadi sugesti diri' : 'Simpan sebagai sugesti diri') + '</button></div>' : '') + '</details>';
     c += '<div class="acts">' + (x.bin === 'baru' ?
       '<button class="act pri" data-mv="kerjakan">Kerjakan</button><button class="act" data-mv="pelajari">Pelajari</button><button class="act" data-mv="simpan">Simpan</button><button class="act" data-mv="lepaskan">Lepaskan</button>' :
       '<button class="act" data-mv="baru">Pilah ulang</button>' + (x.bin === 'kerjakan' ? (x.taskId ? '<span class="hint" style="margin:0">✓ sudah jadi tugas</span>' : '<button class="act pri" data-totask="1">Jadikan tugas</button>') : '')) + '</div>';
@@ -98,6 +98,7 @@
     if (e.target.closest('[data-totask]')) { if (!Q.addTask) return; var tk = Q.addTask(x.text.slice(0, 200), 'pribadi', ''); x.taskId = tk.id; save(); render(); Q.toast('Ditambahkan ke Tugas (label Pribadi, bisa diubah di sana)'); return; }
     if (e.target.closest('[data-cbt]')) { openCbt(x); return; }
     if ((b = e.target.closest('[data-ai]'))) { copyOpen(aiPrompt(x), b.dataset.ai === 'claude' ? 'https://claude.ai/new' : 'https://gemini.google.com/app'); return; }
+    if (e.target.closest('[data-tosug]')) { if (x.sugId) { Q.toast('Sudah tersimpan di Sugesti diri'); return; } var sg = Q.addSugesti(x.cbt.seimbang, 'diri'); x.sugId = sg.id; save(); render(); Q.toast('Disimpan di Sugesti diri'); return; }
     if (e.target.closest('[data-pmore]')) { openCard[x.id] = !openCard[x.id]; render(); return; }
     if (e.target.closest('[data-pdel]')) { var inMaps = Q.mapsForThought ? Q.mapsForThought(x.id) : []; if (!confirm('Hapus pikiran ini? Tidak bisa dibatalkan.' + (inMaps.length ? '\n\nPikiran ini juga ada di peta: ' + inMaps.join(', ') + '. Simpulnya di peta ikut terhapus.' : ''))) return; P.items = P.items.filter(function (y) { return y.id !== x.id; }); if (Q.removeThoughtNodes) Q.removeThoughtNodes(x.id); save(); render(); return; }
   });

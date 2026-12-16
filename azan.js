@@ -63,7 +63,7 @@
     if (e.target.closest('[data-shlater]')) { later = true; hide(); return; }
     if ((b = e.target.closest('[data-shdis]'))) { st.shDis.push(b.dataset.shdis); trim(); Q.saveState(); render(false); return; }
     if (e.target.closest('[data-shdisall]')) { unmarked(current()).forEach(function (p) { st.shDis.push(dayKey(0) + ':' + p); }); trim(); Q.saveState(); hide(); return; }
-    if ((b = e.target.closest('[data-shtog]'))) { var q = b.dataset.shtog.split(':'), m = marks(q[0]); if (m[q[1]]) delete m[q[1]]; else m[q[1]] = Date.now(); Q.saveState(); checklist(); render(false); return; }
+    if ((b = e.target.closest('[data-shtog]'))) { var q = b.dataset.shtog.split(':'), m = marks(q[0]); if (m[q[1]]) delete m[q[1]]; else m[q[1]] = Date.now(); Q.saveState(); checklist(); var az = $('azan'); if (az && az.classList.contains('show')) render(false); return; }
   });
   function trim() { var lim = dayKey(-2); st.shDis = st.shDis.filter(function (x) { return x.slice(0, 10) >= lim; }); }
 

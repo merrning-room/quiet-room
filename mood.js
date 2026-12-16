@@ -106,5 +106,6 @@
     it.forEach(function (x) { x.words.forEach(function (y) { w[y] = (w[y] || 0) + 1; }); });
     return {n: it.length, avg: it.length ? Math.round(it.reduce(function (a, x) { return a + x.val; }, 0) / it.length * 10) / 10 : null, top: Object.keys(w).sort(function (a, b) { return w[b] - w[a]; }).slice(0, 3)};
   };
+  Q.moodToday = function () { var tk = Q.todayKey(), it = M.items.filter(function (x) { return ymd(new Date(x.t)) === tk; }); return {n: it.length, avg: it.length ? Math.round(it.reduce(function (a, x) { return a + x.val; }, 0) / it.length * 10) / 10 : null}; };
   Q.onShow.mood = function () { cur = null; calSel = null; render(); };
 })();

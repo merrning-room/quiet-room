@@ -233,6 +233,7 @@
   document.addEventListener('change', function (e) { if (e.target.id === 'qQari') { S.qari = e.target.value; Q.saveState(); stopAudio(); } });
 
   Q.onShow.quran = function () { if (view.mode === 'read' && view.surah) return; if (view.mode === 'hafal' && view.surah) return; renderList(); };
+  Q.openQuranFilter = function (f) { view.filter = f; view.mode = 'list'; Q.show('quran'); };
   Q.openSurah = function (n, a) { Q.show('quran'); renderRead(n, a); };
   Q.quranStats = function () { return {read: readCount(), total: TOTAL_AYAT, today: Q.day().qAyat || 0, target: S.target, hafal: Object.keys(S.hafal).length}; };
 })();

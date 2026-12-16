@@ -311,6 +311,50 @@ textarea,input[type=text],input[type=url],input:not([type]){background:#fff}
 .cvref{border:0;background:none;color:#7c6852;font-size:13px;text-decoration:underline;padding:2px}
 .cvorn{color:#b39b7c;font-size:18px;line-height:1}
 #cover .cv{justify-content:flex-start!important;overflow-y:auto!important;padding:4px 0 14px}
+/* Bab & baca */
+#toc,#dzTabs,#kTabs,#feedFilters{display:none!important}
+.sk{border:1.8px solid var(--line);border-radius:14px 5px 15px 5px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:2px}
+.sk.dash{border-style:dashed;background:transparent}
+.sk .k{font-size:13px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase}
+.sk .t{font-family:var(--title);font-size:24px;line-height:1.15}
+.sk .r{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.linkt{border:0;background:none;text-align:left;padding:0;color:var(--ink)}
+.go{border:1.8px solid var(--edge);background:var(--acc);border-radius:10px 4px 11px 4px;padding:6px 14px;font-size:16px;color:var(--ink);white-space:nowrap;text-decoration:none;display:inline-block}
+.go.plain{background:#fff;border-color:var(--line)}
+.dots5{display:flex;gap:8px;margin:6px 0 2px}
+.dot5{width:44px;height:44px;border-radius:50%;border:1.8px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1;padding:0;color:var(--ink)}
+.dot5 small{font-size:9px;color:var(--soft);margin-top:2px}.dot5.on{background:var(--acc);border-color:var(--edge)}
+.toc{display:flex;flex-direction:column}
+.toc .sec{font-size:13px;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;margin:10px 0 2px}
+.toc .sub2{font-size:13px;color:var(--soft);font-style:italic;margin:8px 0 0}
+.toc .tr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0;border-bottom:1.5px dashed var(--line);background:none;padding:12px 0;text-align:left;color:var(--ink);width:100%}
+.toc .tr b{font-family:var(--title);font-size:20px;font-weight:normal}.toc .tr span{color:var(--soft);font-size:13px;text-align:right}
+.nrow{display:flex;flex-direction:column;border-bottom:1.5px dashed var(--hc);padding:8px 0;color:var(--ink);text-decoration:none;font-size:16px}
+.trow{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1.5px dashed var(--hc)}
+#slim{position:fixed;right:0;top:120px;z-index:30;display:flex;flex-direction:column;gap:6px}
+#slim[hidden]{display:none}
+#slim button{writing-mode:vertical-rl;transform:rotate(180deg);width:26px;min-height:64px;padding:8px 0;font-size:12px;border:1.6px solid var(--line);border-left:0;border-radius:8px 0 0 8px;background:#FFFDF8;color:var(--soft)}
+#slim button.on{background:var(--acc);color:var(--ink);border-color:var(--edge);width:30px}
+body.hasSlim .view{padding-right:34px}body.hasSlim .view .list{padding-right:4px}
+body.hasSlim #topbar{padding-right:30px}
+.read{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:4px 2px}
+.read .rt{font-family:var(--title);font-size:24px;line-height:1.2}
+.read .ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:30px;line-height:1.9;direction:rtl;margin:8px 0}
+.read .la{font-size:15px;color:var(--soft);font-style:italic;line-height:1.5}
+.read .trn{font-size:17px;line-height:1.55;text-align:left;align-self:stretch}
+.read .src{font-size:13px;color:var(--soft);align-self:stretch;text-align:left}
+.read .cnt{display:flex;align-items:center;justify-content:center;padding:0;width:120px;height:120px;border-radius:50%;border:2.5px solid var(--line);background:var(--acc);margin:16px auto 0;font-family:var(--title);font-size:38px;color:var(--ink)}
+.read .cnt.ok{background:#fff}
+.pgn{display:flex;justify-content:space-between;gap:8px;border-top:1.5px dashed var(--line);padding-top:10px;margin-top:10px}
+.sgline{border:0;background:none;text-align:left;padding:10px 2px 0;font-family:var(--title);font-size:18px;line-height:1.3;color:var(--ink)}
+.sgline span{background:linear-gradient(transparent 58%,var(--acc) 58%,var(--acc) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 3px}
+.plantrow{display:flex;align-items:flex-end;gap:12px;margin-top:14px}
+.jdots{display:flex;gap:6px;justify-content:center}.jdots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line)}.jdots i.on{background:var(--acc)}
+.jcard{border:2px solid var(--line);border-radius:16px 6px 18px 6px;background:#fff;min-height:320px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.jt{font-family:var(--title);font-size:28px}.jw{font-family:var(--title);font-size:40px}.jm{font-size:17px;line-height:1.5}
+.sgbig{font-family:var(--title);font-size:30px;line-height:1.35;margin:30px 0 20px}
+.sgbig .hl{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sgrow{display:block;width:100%;text-align:left;border:0;border-bottom:1.5px dashed var(--line);background:none;padding:12px 0;font-size:17px;color:var(--ink);line-height:1.4}
 </style>
 </head>
 <body>
@@ -361,6 +405,32 @@ textarea,input[type=text],input[type=url],input:not([type]){background:#fff}
 <section id="v-ringkas" class="view">
   <header class="top"><div class="brand">QUIET ROOM</div><h1>Ringkasan minggu</h1><div class="sub">Melihat ke belakang sebentar, tanpa menghakimi.</div></header>
   <div class="list" id="rkBody"></div>
+</section>
+
+<!-- BAB -->
+<section id="v-bab" class="view">
+  <header class="top"><div class="brand">QUIET ROOM</div><h1 id="babTitle">Bab</h1><div class="sub" id="babSub"></div></header>
+  <div class="list" id="babBody"></div>
+</section>
+<section id="v-pustaka" class="view">
+  <header class="top"><div class="brand">QARA'A</div><h1>Pustaka</h1><div class="sub">Semua bacaan, satu daftar.</div></header>
+  <div class="list" id="pkBody"></div>
+</section>
+<section id="v-doa" class="view">
+  <header class="top"><div class="brand">QARA'A</div><h1>Doa &amp; dzikir</h1><div class="sub">Disusun menurut waktu.</div></header>
+  <div class="list" id="doaBody"></div>
+</section>
+<section id="v-baca" class="view">
+  <header class="top"><div class="brand" id="bcHead">QARA'A</div></header>
+  <div class="list" id="bcBody"></div>
+</section>
+<section id="v-sugesti" class="view">
+  <header class="top"><div class="brand">PIKIRAN</div><h1>Sugesti diri</h1><div class="sub">Kalimat penguat yang kamu tulis sendiri.</div></header>
+  <div class="list" id="sgBody"></div>
+</section>
+<section id="v-jeda" class="view">
+  <header class="top"><div class="brand">QUIET ROOM</div><h1>Jeda sejenak</h1><div class="sub">Lima menit yang bermanfaat, lalu selesai.</div></header>
+  <div class="list" id="jdBody"></div>
 </section>
 
 <!-- MOOD -->
@@ -935,7 +1005,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-doag
 document.addEventListener('input',function(e){if(e.target.id!=='doaSearch')return;doaQ=e.target.value;clearTimeout(window._dq);window._dq=setTimeout(function(){renderDoaApi();var s=$('doaSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)},300)});
 
 /* ================= navigasi ================= */
-var VIEWS=['home','shalat','pikiran','set','tugas','fokus','kalender','ringkas','sudoku','mood','peta','belanja','feed','quran','kajian','dzikir','notes','prog'];
+var VIEWS=['home','shalat','pikiran','set','tugas','fokus','kalender','ringkas','sudoku','mood','peta','belanja','bab','pustaka','doa','baca','sugesti','jeda','feed','quran','kajian','dzikir','notes','prog'];
 function show(v,noPush){
   if(VIEWS.indexOf(v)<0)v='home';
   var prev=state.view;if(prev&&prev!==v&&window.QR&&QR.turnPage)try{QR.turnPage(prev,!!noPush)}catch(e){}
@@ -1030,7 +1100,7 @@ function handleShare(){var q=new URLSearchParams(location.search);if(!q.has('tit
 
 /* ================= mulai ================= */
 window.QR={st:st,saveState:saveState,day:day,esc:esc,toast:toast,head:head,show:show,openEditor:openEditor,say:say,readJSON:readJSON,writeJSON:writeJSON,safeUrl:safeUrl,when:when,record:record,todayKey:todayKey,remoteItems:function(){return remote.items||[]},onShow:{},
-  state:function(){return state},targets:function(k){return targets(k)},setFeedFilter:function(f){feedFilter=f;resetFeed();if(QR.paintToc&&state.view==='feed')QR.paintToc('feed')},feedFilter:function(){return feedFilter},
+  state:function(){return state},targets:function(k){return targets(k)},setFeedFilter:function(f){feedFilter=f;resetFeed();if(QR.paintToc&&state.view==='feed')QR.paintToc('feed')},feedFilter:function(){return feedFilter},dzState:dzState,openDzikirTab:function(t){dzTab=t;show('dzikir')},
   longDate:function(d){return HARI[d.getDay()]+', '+d.getDate()+' '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][d.getMonth()]+' '+d.getFullYear()},
   hijriText:function(){var h=hijri();if(!h||!h.m)return '';return h.d+' '+['Muharam','Safar','Rabiulawal','Rabiulakhir','Jumadilawal','Jumadilakhir','Rajab','Syakban','Ramadan','Syawal','Zulkaidah','Zulhijah'][h.m-1]+' '+h.y+' H'}};
 document.addEventListener('DOMContentLoaded',function(){
@@ -1054,5 +1124,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <script src="peta.js"></script>
 <script src="belanja.js"></script>
 <script src="book.js"></script>
+<script src="bab.js"></script>
+<script src="doa.js"></script>
+<script src="sugesti.js"></script>
 </body>
 </html>

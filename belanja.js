@@ -131,5 +131,6 @@
     B.hist.unshift(rec); l.items = l.items.filter(function (x) { return !x.inCart; }); if (!l.items.length) l.mode = 'rencana'; save();
     Q.toast('Tersimpan: ' + rp(rec.total) + (l.items.length ? '. ' + l.items.length + ' barang belum dibeli tetap di daftar.' : '')); render();
   }
+  Q.belanjaActive = function () { var l = B.lists.filter(function (x) { return x.items.length; }).sort(function (a, b) { return (b.mode === 'belanja') - (a.mode === 'belanja'); })[0]; return l ? {name: l.name, n: l.items.length, mode: l.mode} : null; };
   Q.onShow.belanja = function () { editId = null; render(); };
 })();

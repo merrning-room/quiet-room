@@ -241,32 +241,31 @@
     return '<button class="card weekstrip" data-go="kalender" aria-label="Buka kalender"><span class="wrow">' + cells + '</span><span class="hint" style="margin:0">' + esc(info) + ' · <u>kalender</u></span></button>';
   }
   function jurnal() {
-    var d = new Date(), hj = Q.hijriText ? Q.hijriText(d) : '';
+    var d = new Date(), hj = Q.hijriText ? Q.hijriText(d) : '', sg = Q.sugestiToday ? Q.sugestiToday() : null;
     return '<div class="journal"><div class="page">' +
-      '<div class="pagehead"><div class="brand">QUIET ROOM</div><div class="pgicons"><button class="iconbtn" data-go="kalender" aria-label="Kalender">' + IC.kal + '</button><button class="iconbtn" data-go="prog" aria-label="Saya dan progres">' + IC.saya + '</button><button class="iconbtn" data-go="set" aria-label="Pengaturan">' + IC.set + '</button></div></div>' +
+      '<div class="pagehead"><div class="brand">QUIET ROOM</div><div class="pgicons"><button class="iconbtn" data-go="prog" aria-label="Saya dan progres">' + IC.saya + '</button><button class="iconbtn" data-go="set" aria-label="Pengaturan">' + IC.set + '</button></div></div>' +
       '<h1 style="font-size:36px;margin-top:0">Hari ini</h1><div class="sub">' + esc(Q.longDate(d)) + (hj ? ' · ' + esc(hj) : '') + '</div>' +
-      '<button class="card" data-go="shalat" style="margin-top:12px;border-style:dashed"><span class="hint" style="margin:0">Shalat berikutnya</span><span style="font-family:var(--title);font-size:30px;line-height:1.05"><span class="hl" data-next="1">…</span></span><span class="hint" style="margin:0" data-left="1"></span></button>' +
-      weekStrip() +
-      '<div class="acts" style="margin-top:8px"><button class="act" data-go="mood">Catat mood</button><button class="act" data-go="belanja">Belanja</button><button class="act" data-go="peta">Peta pikiran</button></div>' +
-      '<div id="jTargets"></div>' +
-      '<div id="jTasks"></div>' +
+      '<button class="card" data-go="sec:qaraa" style="margin-top:12px;border-style:dashed"><span class="hint" style="margin:0">Shalat berikutnya</span><span style="font-family:var(--title);font-size:30px;line-height:1.05"><span class="hl" data-next="1">…</span></span><span class="hint" style="margin:0" data-left="1"></span></button>' +
+      (sg ? '<button class="sgline" data-go="sugesti"><span>“' + esc(sg.text) + '”</span></button>' : '') +
       '<div class="section" style="padding:14px 0 6px">Lagi mikir apa sih?</div>' +
       '<textarea id="jDump" rows="3" placeholder="Tulis saja, nanti dipilah."></textarea><div class="chips" style="margin-top:8px" id="jMood"></div>' +
-      '<div class="acts" style="margin-top:8px"><button class="act pri" id="jSave">Simpan</button><button class="act" data-go="pikiran">Buka semua pikiran <span data-pcount="1"></span></button></div>' +
-      '</div><nav class="jtabs" aria-label="Pembatas buku">' + TABS.map(function (t) { return '<button data-go="sec:' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav></div>';
+      '<div class="acts" style="margin-top:8px"><button class="act pri" id="jSave">Simpan</button></div>' +
+      '<div id="jTargets"></div>' +
+      '<div class="plantrow"><div id="jPlant"></div><div><button class="act" data-go="jeda">Jeda sejenak</button><div class="hint" style="margin:4px 0 0">Saat ingin scroll, ambil jeda 5 menit yang bermanfaat.</div></div></div>' +
+      '</div><nav class="jtabs" aria-label="Pembatas buku">' + TABS.filter(function (t) { return !Q.babVisible || Q.babVisible(t[0]); }).map(function (t) { return '<button data-go="sec:' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav></div>';
   }
   var jMood = '';
   function renderJurnalBits() {
     if (!$('jTargets')) return;
     var t = Q.targets ? Q.targets() : [], done = t.filter(function (x) { return x[1]; }).length;
-    $('jTargets').innerHTML = '<button class="tgline" id="jTgToggle" aria-expanded="' + tgOpen + '">' + ring(done, t.length) + '<span><b>Target ' + done + '/' + t.length + '</b>' + (done === t.length && t.length ? ' · lengkap, alhamdulillah' : '') + '</span><span class="hint" style="margin:0">' + (tgOpen ? '▾' : '▸') + '</span></button>' +
-      (tgOpen ? t.map(function (x) { return '<button class="row" data-go="' + (x[2] === 'feed' ? 'english' : x[2]) + '" style="width:100%;min-height:38px;border:0;border-bottom:1.5px dashed var(--line);background:none;font-size:16px;text-align:left"><span>' + (x[1] ? '☑ ' : '☐ ') + esc(x[0]) + '</span><span class="hint">›</span></button>'; }).join('') : '');
-    var tk = Q.tasks ? Q.tasks().filter(function (x) { return !x.done && (!x.due || x.due <= Q.todayKey()); }).sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : 1; }) : [];
-    $('jTasks').innerHTML = '<div class="section" style="padding:14px 0 6px">Tugas hari ini</div>' + (tk.length ? tk.slice(0, 3).map(function (x) { return '<div class="row" style="justify-content:flex-start;gap:10px;min-height:40px;border-bottom:1.5px dashed var(--line)"><button class="tcheck" data-jtask="' + x.id + '" aria-label="Tandai selesai"></button><span style="flex:1">' + esc(x.text) + '</span><span class="tag' + (x.label === 'kantor' ? '' : ' dash') + '" style="font-size:12px">' + (x.label === 'kantor' ? 'Kantor' : 'Pribadi') + '</span></div>'; }).join('') : '<div class="hint" style="margin:0">Belum ada tugas untuk hari ini.</div>') +
-      '<div class="acts" style="margin-top:6px"><button class="act" data-go="tugas">' + (tk.length > 3 ? 'Lihat ' + (tk.length - 3) + ' tugas lainnya' : 'Buka tugas') + '</button></div>';
+    var tk = Q.tasks ? Q.tasks().filter(function (x) { return !x.done && (!x.due || x.due <= Q.todayKey()); }).length : 0;
+    $('jTargets').innerHTML = '<button class="tgline" id="jTgToggle" aria-expanded="' + tgOpen + '">' + ring(done, t.length) + '<span><b>Target ' + done + '/' + t.length + '</b> · ' + tk + ' tugas hari ini</span><span class="hint" style="margin:0">' + (tgOpen ? '▾' : '▸') + '</span></button>' +
+      (tgOpen ? t.map(function (x) { return '<button class="row" data-go="' + (x[2] === 'feed' ? 'item:english' : x[2] === 'dzikir' ? 'doa' : x[2]) + '" style="width:100%;min-height:38px;border:0;border-bottom:1.5px dashed var(--line);background:none;font-size:16px;text-align:left"><span>' + (x[1] ? '☑ ' : '☐ ') + esc(x[0]) + '</span><span class="hint">›</span></button>'; }).join('') + '<button class="row" data-go="tugas" style="width:100%;min-height:38px;border:0;background:none;font-size:16px;text-align:left"><span>' + tk + ' tugas hari ini</span><span class="hint">›</span></button>' : '');
+    if ($('jPlant') && Q.plantSVG) $('jPlant').innerHTML = Q.plantSVG(done, t.length);
     $('jMood').innerHTML = [['ringan', 'Ringan'], ['biasa', 'Biasa'], ['berat', 'Berat']].map(function (m) { return '<button class="chip' + (jMood === m[0] ? ' on' : '') + '" data-jmood="' + m[0] + '">' + m[1] + '</button>'; }).join('');
   }
 
+  Q.paintPrayer = function () { paintPrayer(); }; Q.weekStripHTML = function () { return weekStrip(); };
   function renderHome() {
     var b = $('homeBody');
     b.innerHTML = jurnal();
@@ -278,6 +277,7 @@
   function renderSet() {
     var bk = st.backup, h = '';
     h += Q.bookSettingsHTML ? Q.bookSettingsHTML() : '';
+    h += Q.hideSettingsHTML ? Q.hideSettingsHTML() : '';
     h += '<div class="card">' + Q.head('Lokasi jadwal shalat', 0, '') + '<div class="chips"><button class="chip' + (st.locSet.mode === 'gps' ? ' on' : '') + '" data-locmode="gps">Otomatis (GPS)</button><button class="chip' + (st.locSet.mode === 'manual' ? ' on' : '') + '" data-locmode="manual">Atur manual</button></div>' +
       (st.locSet.mode === 'manual' ? '<label class="lbl" for="sProv" style="margin-top:8px">Provinsi</label><input type="text" id="sProv" value="' + esc(st.locSet.prov) + '"><label class="lbl" for="sKab" style="margin-top:8px">Kabupaten/kota</label><input type="text" id="sKab" value="' + esc(st.locSet.kab || 'Sumedang') + '"><div class="acts" style="margin-top:8px"><button class="act pri" id="sLocSave">Simpan lokasi</button></div>' : '<div class="hint">Lokasi diambil saat QR dibuka. Kalau izin ditolak, dipakai Sumedang.</div>') + '</div>';
     h += '<div class="card">' + Q.head('Cadangan Google Drive', 0, '') +

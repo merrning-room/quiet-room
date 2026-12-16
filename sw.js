@@ -1,7 +1,7 @@
 // Quiet Room — service worker: kerangka aplikasi + data Al-Qur'an/hadits tersimpan agar bisa dibuka tanpa internet.
-const CACHE = 'quiet-room-v13';
+const CACHE = 'quiet-room-v14';
 const DATA = 'quiet-room-data-v1';
-const SHELL = ['./', './index.html', './content.js', './dzikir.js', './kajian-data.js', './quran.js', './kajian.js', './pikiran.js', './home.js', './tahap2.js', './sudoku.js', './azan.js', './mood.js', './peta.js', './belanja.js', './book.js',
+const SHELL = ['./', './index.html', './content.js', './dzikir.js', './kajian-data.js', './quran.js', './kajian.js', './pikiran.js', './home.js', './tahap2.js', './sudoku.js', './azan.js', './mood.js', './peta.js', './belanja.js', './book.js', './bab.js', './doa.js', './sugesti.js',
   './cover.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

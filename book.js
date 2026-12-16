@@ -97,6 +97,7 @@
     });
   }
   Q.coverAyat = fetchRef;
+  Q.coverAyatRandom = function () { var ks = Object.keys(CC); if (!ks.length) return null; var r = ks[Math.floor(Math.random() * ks.length)]; return Object.assign({ref: r}, CC[r]); };
   function prefetch() {
     if (navigator.onLine === false) return; var all = AYAT.concat(st.ui.coverMine, ['62:9-10', '2:183', '2:185', '2:186', '97:1-5', '89:1-2', '22:37', '33:21', '9:36']), todo = all.filter(function (r) { return !CC[r]; }), i = 0;
     (function next() { if (i >= todo.length) return; fetchRef(todo[i++]).catch(function () {}).then(function () { setTimeout(next, 400); }); })();
@@ -188,13 +189,4 @@
     if ((b = e.target.closest('[data-unmine]'))) { st.ui.coverMine = st.ui.coverMine.filter(function (r) { return r !== b.dataset.unmine; }); Q.saveState(); if (Q.onShow.set) Q.onShow.set(); return; }
   });
 
-  /* ---------- geser untuk membalik halaman di dalam satu pembatas ---------- */
-  var tx = null, ty = null;
-  document.addEventListener('touchstart', function (e) { if (e.touches.length !== 1 || e.target.closest('input,textarea,select,.hscroll,.sdk,.calgrid,.wrow,#toc,.mmwrap,.mpeta,.bar')) { tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
-  document.addEventListener('touchend', function (e) {
-    if (tx == null) return; var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
-    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
-    var v = Q.state().view, sec = sectionOf(v); if (!sec) return; var items = SECT[sec].items, i = items.map(function (x) { return x[0]; }).indexOf(itemFor(v));
-    var j = dx < 0 ? i + 1 : i - 1; if (j < 0 || j >= items.length) return; goItem(items[j][0]);
-  }, {passive: true});
 })();
