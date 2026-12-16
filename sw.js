@@ -1,11 +1,12 @@
 // Quiet Room — service worker: kerangka aplikasi + data Al-Qur'an/hadits tersimpan agar bisa dibuka tanpa internet.
-const CACHE = 'quiet-room-v9';
+const CACHE = 'quiet-room-v10';
 const DATA = 'quiet-room-data-v1';
 const SHELL = ['./', './index.html', './content.js', './dzikir.js', './kajian-data.js', './quran.js', './kajian.js', './pikiran.js', './home.js', './tahap2.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache:'reload' agar tidak mengambil salinan lama dari cache browser
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== DATA).map(k => caches.delete(k))))
@@ -30,8 +31,22 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
-  // File aplikasi dan font: cache dulu, lalu jaringan.
-  if (url.origin === location.origin || url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com')) {
+  // File aplikasi: jaringan dulu (supaya pembaruan langsung terpakai), kalau offline atau lambat pakai simpanan.
+  if (url.origin === location.origin) {
+    e.respondWith(new Promise(resolve => {
+      let done = false;
+      const fallback = () => caches.match(req).then(hit => { if (!done && hit) { done = true; resolve(hit); } });
+      const t = setTimeout(fallback, 4000);
+      fetch(req, {cache: 'no-cache'}).then(r => {
+        clearTimeout(t);
+        if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
+        if (!done) { done = true; resolve(r); }
+      }).catch(() => { clearTimeout(t); caches.match(req).then(hit => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
+    }));
+    return;
+  }
+  // Font: cache dulu, lalu jaringan.
+  if (url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
       return r;
