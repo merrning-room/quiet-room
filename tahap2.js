@@ -206,17 +206,7 @@
     h += '<div class="card"><details><summary style="font-size:17px"><b>Seragam per hari</b> (isi sendiri)</summary><div class="hint">Tanggal 17 otomatis Korpri bila jatuh di hari kerja.</div>' +
       [1, 2, 3, 4, 5].map(function (i) { return '<label class="row" style="gap:8px;margin-top:8px"><span style="width:64px">' + HARI[i] + '</span><input data-dress="' + i + '" value="' + esc(st.dress[i] || '') + '" placeholder="mis. Khaki" style="flex:1;min-height:42px;font-size:16px;border:1.5px solid var(--line);border-radius:var(--sk);background:transparent;padding:0 10px"></label>'; }).join('') +
       '<div class="acts"><button class="act pri" id="dressSave">Simpan seragam</button></div></details></div>';
-    h += '<div class="card"><details><summary style="font-size:17px"><b>Pengingat di Google Calendar</b> (.ics)</summary>' +
-      '<div class="hint">QR membuat file kalender. Impor file ini sekali di Google Calendar; tidak ada biaya dan tidak ada data yang dikirim ke mana pun.</div>' +
-      '<div class="section" style="padding:12px 0 4px">Absen kantor</div>' +
-      timeRow('masuk', 'Masuk (Sen–Jum)') + timeRow('pulang', 'Pulang (Sen–Kam)') + timeRow('pulangJumat', 'Pulang (Jumat)') +
-      '<div class="hint">Libur nasional dan cuti bersama sampai akhir 2027 otomatis dilewati.</div>' +
-      '<div class="acts"><button class="act pri" data-ics="absen">Unduh absen.ics</button></div>' +
-      '<div class="section" style="padding:12px 0 4px">Waktu shalat</div><div class="hint" style="margin:0">Bulan ini dan bulan depan, untuk lokasi jadwal shalatmu. Unduh lagi tiap awal bulan.</div>' +
-      '<div class="acts"><button class="act pri" data-ics="shalat">Unduh shalat.ics</button></div>' +
-      '<div class="section" style="padding:12px 0 4px">Ringkasan Jumat</div>' + timeRow('ringkas', 'Setiap Jumat') +
-      '<div class="acts"><button class="act pri" data-ics="ringkas">Unduh ringkasan-jumat.ics</button></div>' +
-      '<div class="hint"><b>Cara impor:</b> buka calendar.google.com di laptop → Setelan → <i>Tambahkan kalender → Buat kalender baru</i> (mis. "QR Absen", "QR Shalat") → <i>Impor &amp; ekspor</i> → pilih file dan kalender tujuannya. Lalu di setelan kalender itu, atur <i>Notifikasi acara</i> menjadi 0 menit, karena Google Calendar biasanya tidak membawa pengingat dari file yang diimpor.</div></details></div>';
+    h += '<div class="card" style="border-style:dashed"><b>Pengingat</b><div class="hint" style="margin:0">Pengingat absen memakai alarm di aplikasi Jam HP-mu. Waktu shalat diingatkan lewat pop-up saat QR dibuka. Alarm Jam tidak otomatis melewati hari libur, jadi matikan sendiri pada tanggal merah.</div></div>';
     h += '<div class="hint" style="padding:0 4px">Data libur: SKB 3 Menteri 2026 (Desember 2026) dan SKB 3 Menteri Nomor 1205, 3, 2 Tahun 2026 (tahun 2027). Tanggal Ramadan, Idulfitri, dan Iduladha tetap mengikuti Keputusan Menteri Agama. Tanggal hijriah memakai kalender Umm al-Qura di HP, bisa berbeda satu hari dengan penetapan Kemenag.' + (ymd(first) < LIBUR_DARI || ymd(first) > LIBUR_SAMPAI ? ' <b>Bulan ini di luar rentang data libur.</b>' : '') + '</div>';
     h += '<div class="acts" style="padding:0 4px"><button class="act" data-go="ringkas">Ringkasan minggu ini</button></div>';
     $('kalBody').innerHTML = h;
@@ -292,9 +282,9 @@
   function weekKey(d) { return ymd(weekStart(d || new Date())); }
   function summaryReady(d) { d = d || new Date(); var g = d.getDay(); return g === 6 || g === 0 || (g === 5 && d.getHours() * 60 + d.getMinutes() >= 990); }
   function weekData() {
-    var s = weekStart(new Date()), e = addDays(s, 7), ks = [], o = {fokus: 0, fokusN: 0, qOk: 0, dzP: 0, dzS: 0, en: 0, tahajud: 0};
+    var s = weekStart(new Date()), e = addDays(s, 7), ks = [], o = {fokus: 0, fokusN: 0, qOk: 0, dzP: 0, dzS: 0, en: 0, tahajud: 0, sh: 0};
     for (var i = 0; i < 7; i++) { var dd = addDays(s, i); if (dd > new Date()) break; ks.push(ymd(dd)); }
-    ks.forEach(function (k) { var d = st.days[k] || {}; o.fokus += d.fokus || 0; o.fokusN += d.fokusN || 0; var t = Q.targets(k); if (t[0][1]) o.qOk++; if ((d.dz || {}).pagi) o.dzP++; if ((d.dz || {}).petang) o.dzS++; if ((d.dz || {}).tahajud) o.tahajud++;
+    ks.forEach(function (k) { var d = st.days[k] || {}; o.fokus += d.fokus || 0; o.fokusN += d.fokusN || 0; var t = Q.targets(k); if (t[0][1]) o.qOk++; if ((d.dz || {}).pagi) o.dzP++; if ((d.dz || {}).petang) o.dzS++; if ((d.dz || {}).tahajud) o.tahajud++; o.sh += Q.shalatCount ? Q.shalatCount(k) : 0;
       o.en += ['structure', 'written', 'reading', 'vocab'].reduce(function (a, t2) { return a + (((d.ans || {})[t2] || [0, 0])[1]); }, 0); });
     var P = Q.pikiranItems ? Q.pikiranItems() : [], inW = function (t) { return t >= s.getTime() && t < e.getTime(); };
     var pw = P.filter(function (x) { return inW(x.created); }), bins = {}; pw.forEach(function (x) { bins[x.bin] = (bins[x.bin] || 0) + 1; });
@@ -302,7 +292,8 @@
     var cb = P.filter(function (x) { return x.cbt && inW(x.cbt.at || x.sortedAt || x.created); }), drop = cb.filter(function (x) { return x.cbt.i1 != null && x.cbt.i2 != null; });
     var avgDrop = drop.length ? Math.round(drop.reduce(function (a, x) { return a + (x.cbt.i1 - x.cbt.i2); }, 0) / drop.length) : null;
     var done = T.items.filter(function (x) { return x.done && inW(x.doneAt || 0); }), open = T.items.filter(function (x) { return !x.done; });
-    return {s: s, days: ks.length, o: o, pikir: pw.length, bins: bins, moods: moods, cbt: cb.length, avgDrop: avgDrop,
+    var mood = Q.moodWeek ? Q.moodWeek(s.getTime(), e.getTime()) : {n: 0};
+    return {s: s, days: ks.length, o: o, mood: mood, pikir: pw.length, bins: bins, moods: moods, cbt: cb.length, avgDrop: avgDrop,
       doneK: done.filter(function (x) { return x.label === 'kantor'; }).length, doneP: done.filter(function (x) { return x.label !== 'kantor'; }).length,
       openN: open.length, late: open.filter(function (x) { return x.due && x.due < Q.todayKey(); }).length, nextWeek: open.filter(function (x) { return x.due && x.due >= ymd(e) && x.due < ymd(addDays(e, 7)); })};
   }
@@ -314,6 +305,8 @@
       '- Timbang ulang: ' + w.cbt + (w.avgDrop != null ? ' (rata-rata intensitas turun ' + w.avgDrop + ' poin)' : '') + '\n' +
       '- Tugas selesai: kantor ' + w.doneK + ', pribadi ' + w.doneP + '; masih terbuka ' + w.openN + ' (lewat tenggat ' + w.late + ')\n' +
       '- Fokus: ' + w.o.fokus + ' menit dalam ' + w.o.fokusN + ' sesi\n' +
+      '- Shalat 5 waktu ditandai: ' + w.o.sh + ' dari ' + (w.days * 5) + '\n' +
+      (w.mood.n ? '- Mood: ' + w.mood.n + ' catatan, rata-rata ' + String(w.mood.avg).replace('.', ',') + ' dari 5' + (w.mood.top.length ? ', paling sering: ' + w.mood.top.join(', ') : '') + '\n' : '') +
       '- Target Qur\'an tercapai ' + w.o.qOk + ' dari ' + w.days + ' hari; dzikir pagi ' + w.o.dzP + ', petang ' + w.o.dzS + ', shalat malam ' + w.o.tahajud + '; latihan English ' + w.o.en + ' soal\n' +
       (r.baik ? '- Yang berjalan baik: ' + r.baik + '\n' : '') + (r.depan ? '- Fokus minggu depan: ' + r.depan + '\n' : '') +
       '\nTolong bantu aku melihat pola dari ringkasan ini dan beri 2–3 saran kecil yang realistis untuk minggu depan. Jangan menghakimi.';
@@ -328,7 +321,8 @@
       '<div><b>Rasa</b>: ringan ' + (w.moods.ringan || 0) + ' · biasa ' + (w.moods.biasa || 0) + ' · berat ' + (w.moods.berat || 0) + (w.avgDrop != null ? '<br>Setelah ditimbang ulang, intensitas perasaan turun rata-rata <b>' + w.avgDrop + '</b> poin.' : '') + '</div>' +
       '<div><b>Tugas</b>: selesai kantor ' + w.doneK + ', pribadi ' + w.doneP + '. Masih terbuka ' + w.openN + (w.late ? ', <b>' + w.late + ' lewat tenggat</b>' : '') + '.</div>' +
       (w.nextWeek.length ? '<div><b>Tenggat minggu depan</b>:<br>' + w.nextWeek.map(function (x) { return '• ' + esc(x.text) + ' (' + esc(shortDate(x.due)) + ')'; }).join('<br>') + '</div>' : '') +
-      '<div><b>Ibadah &amp; belajar</b>: target Qur\'an ' + w.o.qOk + '/' + w.days + ' hari · dzikir pagi ' + w.o.dzP + ' · petang ' + w.o.dzS + ' · shalat malam ' + w.o.tahajud + ' · English ' + w.o.en + ' soal</div></div>' +
+      (w.mood.n ? '<div><b>Mood</b>: ' + w.mood.n + ' catatan · rata-rata ' + String(w.mood.avg).replace('.', ',') + ' dari 5' + (w.mood.top.length ? ' · paling sering <b>' + w.mood.top.map(esc).join('</b>, <b>') + '</b>' : '') + '</div>' : '') +
+      '<div><b>Ibadah &amp; belajar</b>: shalat 5 waktu ' + w.o.sh + '/' + (w.days * 5) + ' · target Qur\'an ' + w.o.qOk + '/' + w.days + ' hari · dzikir pagi ' + w.o.dzP + ' · petang ' + w.o.dzS + ' · shalat malam ' + w.o.tahajud + ' · English ' + w.o.en + ' soal</div></div>' +
       '<div class="card"><label class="lbl" for="rkBaik">Satu hal yang berjalan baik minggu ini</label><textarea id="rkBaik" rows="2">' + esc(r.baik || '') + '</textarea>' +
       '<label class="lbl" for="rkDepan">Satu hal yang ingin kujaga atau perbaiki minggu depan</label><textarea id="rkDepan" rows="2">' + esc(r.depan || '') + '</textarea>' +
       '<div class="acts"><button class="act pri" id="rkSave">Simpan catatan</button><button class="act" data-rkai="gemini">Bahas di Gemini</button><button class="act" data-rkai="claude">Bahas di Claude</button></div>' +

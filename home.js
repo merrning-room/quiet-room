@@ -223,7 +223,7 @@
   }
 
   /* =================== beranda: buku (halaman "Hari ini") =================== */
-  var TABS = [['qaraa', 'Qara\'a'], ['belajar', 'Belajar'], ['kerja', 'Kerja'], ['pikiran', 'Pikiran'], ['rehat', 'Rehat']];
+  var TABS = [['qaraa', 'Qara\'a'], ['belajar', 'Belajar'], ['urusan', 'Urusan'], ['pikiran', 'Pikiran'], ['rehat', 'Rehat']];
   var IC = {
     kal: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     saya: '<svg class="i" viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 14 0c0 4-3 7-7 10z"/><path d="M12 14V8M9.5 10.5 12 8l2.5 2.5"/></svg>',
@@ -245,8 +245,9 @@
     return '<div class="journal"><div class="page">' +
       '<div class="pagehead"><div class="brand">QUIET ROOM</div><div class="pgicons"><button class="iconbtn" data-go="kalender" aria-label="Kalender">' + IC.kal + '</button><button class="iconbtn" data-go="prog" aria-label="Saya dan progres">' + IC.saya + '</button><button class="iconbtn" data-go="set" aria-label="Pengaturan">' + IC.set + '</button></div></div>' +
       '<h1 style="font-size:36px;margin-top:0">Hari ini</h1><div class="sub">' + esc(Q.longDate(d)) + (hj ? ' · ' + esc(hj) : '') + '</div>' +
-      '<button class="card" data-go="shalat" style="margin-top:12px;border-style:dashed"><span class="hint" style="margin:0">Shalat berikutnya</span><span style="font-family:var(--title);font-size:30px;line-height:1.05" data-next="1">…</span><span class="hint" style="margin:0" data-left="1"></span></button>' +
+      '<button class="card" data-go="shalat" style="margin-top:12px;border-style:dashed"><span class="hint" style="margin:0">Shalat berikutnya</span><span style="font-family:var(--title);font-size:30px;line-height:1.05"><span class="hl" data-next="1">…</span></span><span class="hint" style="margin:0" data-left="1"></span></button>' +
       weekStrip() +
+      '<div class="acts" style="margin-top:8px"><button class="act" data-go="mood">Catat mood</button><button class="act" data-go="belanja">Belanja</button><button class="act" data-go="peta">Peta pikiran</button></div>' +
       '<div id="jTargets"></div>' +
       '<div id="jTasks"></div>' +
       '<div class="section" style="padding:14px 0 6px">Lagi mikir apa sih?</div>' +

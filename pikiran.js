@@ -15,6 +15,8 @@
   function count(b) { return P.items.filter(function (x) { return b === 'timbang' ? !!x.cbt : x.bin === b; }).length; }
   Q.paintPikiranCount = function () { var n = count('baru'); document.querySelectorAll('[data-pcount]').forEach(function (el) { el.textContent = n ? n + ' belum dipilah' : ''; el.style.display = n ? '' : 'none'; }); };
   Q.pikiranItems = function () { return P.items; };
+  Q.updateThought = function (id, t) { var x = P.items.filter(function (y) { return y.id === id; })[0]; if (x && t) { x.text = t; save(); } };
+  var openCard = {};
 
   function moodTag(m) { return m ? '<span class="tag' + (m === 'berat' ? '' : ' dash') + '">' + (MOODS.filter(function (x) { return x[0] === m; })[0] || ['', ''])[1] + '</span>' : ''; }
   function render() {
@@ -37,7 +39,10 @@
     c += '<div class="acts">' + (x.bin === 'baru' ?
       '<button class="act pri" data-mv="kerjakan">Kerjakan</button><button class="act" data-mv="pelajari">Pelajari</button><button class="act" data-mv="simpan">Simpan</button><button class="act" data-mv="lepaskan">Lepaskan</button>' :
       '<button class="act" data-mv="baru">Pilah ulang</button>' + (x.bin === 'kerjakan' ? (x.taskId ? '<span class="hint" style="margin:0">✓ sudah jadi tugas</span>' : '<button class="act pri" data-totask="1">Jadikan tugas</button>') : '')) + '</div>';
-    c += '<div class="acts"><button class="act' + (x.mood === 'berat' && !x.cbt ? ' pri' : '') + '" data-cbt="1">' + (x.cbt ? 'Ubah timbang ulang' : 'Timbang ulang pikiran ini') + '</button><button class="act" data-ai="gemini">Bahas di Gemini</button><button class="act" data-ai="claude">Bahas di Claude</button><button class="act" data-pdel="1">Hapus</button></div>';
+    var mp = Q.mapsForThought ? Q.mapsForThought(x.id) : [];
+    if (mp.length) c += '<div class="meta"><span>ada di peta:</span> ' + mp.map(function (n) { return '<button class="tag dash" data-go="peta" style="background:none;font-size:13px">' + esc(n) + '</button>'; }).join(' ') + '</div>';
+    c += '<button class="more" data-pmore="1">' + (openCard[x.id] ? 'Tutup pilihan ▴' : 'Pilihan lain ▾') + '</button>';
+    if (openCard[x.id]) c += '<div class="acts"><button class="act' + (x.mood === 'berat' && !x.cbt ? ' pri' : '') + '" data-cbt="1">' + (x.cbt ? 'Ubah timbang ulang' : 'Timbang ulang pikiran ini') + '</button><button class="act" data-ai="gemini">Bahas di Gemini</button><button class="act" data-ai="claude">Bahas di Claude</button><button class="act" data-pdel="1">Hapus</button></div>';
     return c + '</div>';
   }
   var F = [['situasi', 'Situasinya', 'Apa yang terjadi? Di mana, kapan, dengan siapa?'], ['otomatis', 'Pikiran yang langsung muncul', 'Apa yang terlintas di kepala saat itu?'], ['perasaan', 'Perasaanku', 'Misalnya cemas, kesal, sedih, malu.'],
@@ -93,7 +98,8 @@
     if (e.target.closest('[data-totask]')) { if (!Q.addTask) return; var tk = Q.addTask(x.text.slice(0, 200), 'pribadi', ''); x.taskId = tk.id; save(); render(); Q.toast('Ditambahkan ke Tugas (label Pribadi, bisa diubah di sana)'); return; }
     if (e.target.closest('[data-cbt]')) { openCbt(x); return; }
     if ((b = e.target.closest('[data-ai]'))) { copyOpen(aiPrompt(x), b.dataset.ai === 'claude' ? 'https://claude.ai/new' : 'https://gemini.google.com/app'); return; }
-    if (e.target.closest('[data-pdel]')) { if (!confirm('Hapus pikiran ini? Tidak bisa dibatalkan.')) return; P.items = P.items.filter(function (y) { return y.id !== x.id; }); save(); render(); return; }
+    if (e.target.closest('[data-pmore]')) { openCard[x.id] = !openCard[x.id]; render(); return; }
+    if (e.target.closest('[data-pdel]')) { var inMaps = Q.mapsForThought ? Q.mapsForThought(x.id) : []; if (!confirm('Hapus pikiran ini? Tidak bisa dibatalkan.' + (inMaps.length ? '\n\nPikiran ini juga ada di peta: ' + inMaps.join(', ') + '. Simpulnya di peta ikut terhapus.' : ''))) return; P.items = P.items.filter(function (y) { return y.id !== x.id; }); if (Q.removeThoughtNodes) Q.removeThoughtNodes(x.id); save(); render(); return; }
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'cbtI1') $('cbtI1v').textContent = e.target.value;

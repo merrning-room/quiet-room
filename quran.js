@@ -112,7 +112,7 @@
           '<div class="ar" lang="ar">' + Q.esc(a.teksArab) + '</div>' +
           (S.latin ? '<div class="lat">' + Q.esc(a.teksLatin || '') + '</div>' : '') +
           (S.tr ? '<div class="body">' + Q.esc(a.teksIndonesia || '') + '</div>' : '') +
-          '<div class="acts"><button class="act" data-play="' + a.nomorAyat + '">Putar</button><button class="act" data-tafsir="' + a.nomorAyat + '">Tafsir</button><button class="act" data-qcatat="' + a.nomorAyat + '">Catat</button></div><div class="tfs"></div></div>';
+          '<div class="acts"><button class="act" data-play="' + a.nomorAyat + '">Putar</button><button class="act" data-tafsir="' + a.nomorAyat + '">Tafsir</button><button class="act" data-qcatat="' + a.nomorAyat + '">Catat</button><button class="act" data-qcover="' + n + ':' + a.nomorAyat + '">' + ((Q.st.ui && Q.st.ui.coverMine || []).indexOf(n + ':' + a.nomorAyat) >= 0 ? '✓ Ayat sampul' : 'Jadikan ayat sampul') + '</button></div><div class="tfs"></div></div>';
       }).join('');
       var nx = d.suratSelanjutnya, pv = d.suratSebelumnya;
       h += '<div class="acts" style="justify-content:space-between">' + (pv && pv.nomor ? '<button class="act" data-open="' + pv.nomor + '">← ' + Q.esc(pv.namaLatin || ('QS ' + pv.nomor)) + '</button>' : '<span></span>') +
