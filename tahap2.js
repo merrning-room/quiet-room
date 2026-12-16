@@ -345,6 +345,8 @@
     }
   });
   Q.weekData = weekData; Q.summaryReady = summaryReady;
+  Q.calDay = function (d) { var k = ymd(d), L = LIBUR[k], H = hj(d); return {key: k, libur: L ? {jenis: L[0], nama: L[1]} : null, weekend: isWeekend(d), workday: isWorkday(d), dress: dressFor(d), hijri: H, hijriText: H ? H.d + ' ' + HBULAN[H.m - 1] + ' ' + H.y + ' H' : '', due: T.items.filter(function (x) { return !x.done && x.due === k; }).length}; };
+  Q.taskDone = function (id) { var x = taskById(id); if (!x) return; x.done = !x.done; x.doneAt = x.done ? Date.now() : null; if (x.done) { var d = Q.day(); d.tugas = (d.tugas || 0) + 1; Q.saveState(); } tsave(); };
 
   /* =================== beranda & jalur =================== */
   function banner() {

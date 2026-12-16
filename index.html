@@ -15,7 +15,8 @@
 :root{
   --paper:#FAF8F2; --ink:#2F2F2D; --soft:#62625E; --line:#2F2F2D;
   --sk:255px 15px 225px 15px / 15px 225px 15px 255px;
-  --hatch:repeating-linear-gradient(-45deg, rgba(47,47,45,.18) 0 1.5px, transparent 1.5px 7px);
+  --hc:rgba(47,47,45,.18);
+  --hatch:repeating-linear-gradient(-45deg, var(--hc) 0 1.5px, transparent 1.5px 7px);
   --hand:'Patrick Hand','Comic Sans MS',cursive; --title:'Caveat','Patrick Hand',cursive;
   --hl:rgba(255,226,92,.55);
 }
@@ -48,9 +49,9 @@ nav.tabs{display:none !important}
 .dots i{width:10px;height:10px;border:1.5px solid var(--line);border-radius:50%}
 .dots i.on{background:var(--ink)}
 .journal{position:relative;margin:6px 8px 0 12px;padding-right:58px}
-.page{border:2.5px solid var(--line);border-radius:6px 2px 6px 2px;padding:16px 16px 20px 26px;min-height:80vh;background-image:linear-gradient(90deg,transparent 16px,rgba(47,47,45,.25) 16px,rgba(47,47,45,.25) 17.5px,transparent 17.5px)}
-.jtabs{position:absolute;right:0;top:18px;display:flex;flex-direction:column;gap:6px}
-.jtabs button{width:60px;min-height:48px;border:2px solid var(--line);border-left:0;border-radius:0 12px 4px 0;background:var(--hatch),var(--paper);font-size:13px;padding:2px}
+.page{position:relative;border:2.5px solid var(--line);border-radius:6px 2px 6px 2px;padding:12px 14px 20px 26px;min-height:80vh;background-color:var(--paper);background-image:linear-gradient(90deg,transparent 16px,var(--hc) 16px,var(--hc) 17.5px,transparent 17.5px);box-shadow:3px 3px 0 -1px var(--paper),4px 4px 0 0 var(--line),7px 7px 0 -1px var(--paper),8px 8px 0 0 var(--hc)}
+.jtabs{position:absolute;right:0;top:70px;display:flex;flex-direction:column;gap:8px}
+.jtabs button{width:60px;min-height:84px;border:2px solid var(--line);border-left:0;border-radius:0 12px 4px 0;background:var(--hatch),var(--paper);font-size:13px;padding:2px}
 .page .card{width:100%;text-align:left}
 button,input,textarea{font-family:var(--hand);color:var(--ink)}
 button{cursor:pointer}
@@ -173,12 +174,70 @@ details.arti p{margin:6px 0 0;line-height:1.5}
 .lg{display:inline-block;width:14px;height:12px;border-radius:3px;border:1.5px solid}
 .lg.ln{background:rgba(168,66,58,.16);border-color:var(--red)}.lg.cb{border:1.5px dashed var(--amber);background:rgba(154,106,30,.10)}.lg.we{border-color:transparent;background:none;position:relative}.lg.we::after{content:'7';color:var(--red);font-size:12px;position:absolute;top:-3px;left:3px}
 .stale{border-style:dashed}
+/* Tahap 3: buku */
+.pagehead{display:flex;justify-content:space-between;align-items:center;margin:-4px -6px 0 0}
+.pgicons{display:flex}.pgicons .iconbtn{width:44px;height:44px}
+.weekstrip{margin-top:12px;gap:6px;padding:10px 8px}
+.wrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%}
+.wd{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 0;border:1.5px solid transparent;border-radius:7px 3px 8px 2px;line-height:1.15}
+.wd small{font-size:11px;color:var(--soft)}.wd b{font-size:19px;font-weight:normal}
+.wd.we b{color:var(--red)}.wd.ln{background:rgba(168,66,58,.14);border-color:var(--red)}.wd.ln b{color:var(--red)}
+.wd.cb{border:1.5px dashed var(--amber);background:rgba(154,106,30,.09)}.wd.cb b{color:var(--amber)}
+.wd.td{box-shadow:inset 0 0 0 2px var(--line)}.wd .dot{position:absolute;bottom:1px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.tgline{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:4px 10px;border:1.5px solid var(--line);border-radius:var(--sk);background:transparent;font-size:17px;text-align:left}
+.tgline span:nth-child(2){flex:1}
+#toc{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;width:100%;padding:8px 0 4px}
+#toc::-webkit-scrollbar{display:none}#toc[hidden]{display:none}#toc .chip{flex-shrink:0;min-height:36px}
+.tocname{font-family:var(--title);font-size:22px;padding:0 6px 0 2px;flex-shrink:0}
+.topbar{flex-wrap:wrap}
+.chip.pal{display:inline-flex;align-items:center;gap:6px}.chip.pal i{width:12px;height:12px;border-radius:50%;display:inline-block}
+/* balik halaman */
+.turnbox{position:fixed;inset:0;z-index:40;pointer-events:none;perspective:1700px;overflow:hidden}
+.leaf{position:absolute;inset:0;background:var(--paper);backface-visibility:hidden;overflow:hidden;will-change:transform;box-shadow:0 0 0 1px var(--hc)}
+.leaf .view{display:block}
+.leaf.fwd{transform-origin:left center;animation:leafF .62s cubic-bezier(.45,.05,.55,.95) forwards}
+.leaf.back{transform-origin:right center;animation:leafB .62s cubic-bezier(.45,.05,.55,.95) forwards}
+.leaf .shade{position:absolute;inset:0;pointer-events:none;animation:shade .62s ease-in forwards}
+.leaf.fwd .shade{background:linear-gradient(90deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.22))}
+.leaf.back .shade{background:linear-gradient(270deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.22))}
+@keyframes leafF{0%{transform:rotateY(0)}100%{transform:rotateY(-92deg)}}
+@keyframes leafB{0%{transform:rotateY(0)}100%{transform:rotateY(92deg)}}
+@keyframes shade{0%{opacity:0}100%{opacity:1}}
+/* sampul */
+body.covered{overflow:hidden}
+#cover{position:fixed;inset:0;z-index:50;background:var(--paper);perspective:1800px;display:flex;align-items:stretch;justify-content:stretch;cursor:pointer}
+#cover .cvpages{position:absolute;inset:14px 10px 14px 18px;border:1.5px solid var(--hc);border-radius:4px;background:var(--paper)}
+#cover .cv{position:relative;z-index:2;flex:1;margin:10px 14px 10px 10px;border:2.5px solid var(--line);border-radius:6px 14px 14px 6px;background:var(--hatch),var(--paper);box-shadow:5px 5px 0 -1px var(--paper),6px 6px 0 0 var(--line);transform-origin:left center;transition:transform .9s cubic-bezier(.4,.1,.3,1),opacity .9s}
+#cover .cv::before{content:'';position:absolute;left:14px;top:0;bottom:0;width:2px;background:var(--line);opacity:.6}
+#cover.opening .cv{transform:rotateY(-118deg);opacity:0}
+#cover.opening{background:transparent;transition:background .9s}
+#cover.opening .cvpages{opacity:0;transition:opacity .5s .4s}
+.cvframe{position:absolute;inset:16% 12% 16% 18%;border:1.5px solid var(--line);border-radius:4px 10px 4px 10px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+.cvsmall{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.cvtitle{font-family:var(--title);font-size:52px;line-height:1;margin:10px 0}
+.cvline{width:60%;height:0;border-top:2px solid var(--line);margin:4px 0 12px}
+.cvsub{font-size:15px;color:var(--soft);max-width:220px}
+.cvdate{margin-top:22px;font-size:15px}
+.cvtap{margin-top:26px;font-size:14px;color:var(--soft);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.leaf,.leaf .shade,#cover .cv,.cvtap{animation:none;transition:none}}
+/* sudoku */
+.sdk{display:grid;grid-template-columns:repeat(9,1fr);border:2.5px solid var(--line);border-radius:4px;margin:10px auto 6px;width:100%;max-width:400px;aspect-ratio:1}
+.sc{border:0;border-right:1px solid var(--hc);border-bottom:1px solid var(--hc);background:transparent;font-size:21px;font-family:var(--title);color:#5A6B7A;padding:0;min-width:0}
+.sc:nth-child(9n){border-right:0}.sc:nth-last-child(-n+9){border-bottom:0}
+.sc.br{border-right:2px solid var(--line)}.sc.bb{border-bottom:2px solid var(--line)}
+.sc.g{color:var(--ink);font-weight:bold}.sc.r{background:var(--hc)}.sc.s{background:var(--hatch);box-shadow:inset 0 0 0 2px var(--line)}
+.sc.m{text-decoration:underline;text-underline-offset:3px}.sc.x{color:var(--red);background:rgba(168,66,58,.12)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:0 auto;width:100%}
+.pad button{min-height:48px;border:1.5px solid var(--line);border-radius:var(--sk);background:transparent;font-size:22px;font-family:var(--title)}
+.pad button.full{opacity:.35}
 </style>
 </head>
 <body>
 <div class="topbar" id="topbar" hidden>
   <button id="btnBack" aria-label="Kembali"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Kembali</button>
   <button id="btnHome" aria-label="Beranda"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+  <nav id="toc" aria-label="Daftar isi" hidden></nav>
 </div>
 <div class="wrap">
 
@@ -222,6 +281,12 @@ details.arti p{margin:6px 0 0;line-height:1.5}
 <section id="v-ringkas" class="view">
   <header class="top"><div class="brand">QUIET ROOM</div><h1>Ringkasan minggu</h1><div class="sub">Melihat ke belakang sebentar, tanpa menghakimi.</div></header>
   <div class="list" id="rkBody"></div>
+</section>
+
+<!-- SUDOKU -->
+<section id="v-sudoku" class="view">
+  <header class="top"><div class="brand">QUIET ROOM</div><h1>Sudoku harian</h1><div class="sub">Rehat sebentar untuk kepala.</div></header>
+  <div class="list" id="sdBody"></div>
 </section>
 
 <!-- FEED BELAJAR -->
@@ -440,7 +505,7 @@ var feedFilter='semua',fedRemote={};
 var PATTERN=['structure','vocab','r:english','written','vocab','r:info','speaking','structure','r:islam','reading','vocab','r:tekno'];
 var pIdx=0;
 function renderFeedFilters(){$('feedFilters').innerHTML=FF.map(function(f){return '<button class="chip'+(feedFilter===f[0]?' on':'')+'" data-ff="'+f[0]+'">'+f[1]+'</button>'}).join('')}
-$('feedFilters').addEventListener('click',function(e){var b=e.target.closest('[data-ff]');if(!b)return;feedFilter=b.dataset.ff;resetFeed()});
+$('feedFilters').addEventListener('click',function(e){var b=e.target.closest('[data-ff]');if(!b)return;feedFilter=b.dataset.ff;resetFeed();if(QR.paintToc)QR.paintToc('feed')});
 function patternFor(){
   if(feedFilter==='semua')return PATTERN;
   if(feedFilter==='english')return ['structure','vocab','r:english','written','speaking','vocab','reading','structure','r:english','vocab'];
@@ -773,15 +838,17 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-doag
 document.addEventListener('input',function(e){if(e.target.id!=='doaSearch')return;doaQ=e.target.value;clearTimeout(window._dq);window._dq=setTimeout(function(){renderDoaApi();var s=$('doaSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)},300)});
 
 /* ================= navigasi ================= */
-var VIEWS=['home','shalat','pikiran','set','tugas','fokus','kalender','ringkas','feed','quran','kajian','dzikir','notes','prog'];
+var VIEWS=['home','shalat','pikiran','set','tugas','fokus','kalender','ringkas','sudoku','feed','quran','kajian','dzikir','notes','prog'];
 function show(v,noPush){
   if(VIEWS.indexOf(v)<0)v='home';
+  var prev=state.view;if(prev&&prev!==v&&window.QR&&QR.turnPage)try{QR.turnPage(prev,!!noPush)}catch(e){}
   if(!noPush&&state.view!==v){try{history.pushState({v:v},'')}catch(e){}}
   state.view=v;VIEWS.forEach(function(x){$('v-'+x).classList.toggle('on',x===v)});
   $('topbar').hidden=v==='home';
   $('dock').style.display=v==='notes'?'flex':'none';
   if(v==='notes')renderNotes();if(v==='dzikir')renderDzikir();if(v==='prog')renderProg();if(v==='feed'){updateFeedSub();if($('dailyTarget'))$('dailyTarget').innerHTML=targetHTML()}
   if(QR.onShow[v])try{QR.onShow[v]()}catch(e){console.error(e)}
+  if(QR.paintToc)try{QR.paintToc(v)}catch(e){}
   window.scrollTo(0,0);
 }
 $('tabFeed').onclick=function(){show('feed')};$('tabQuran').onclick=function(){show('quran')};$('tabKajian').onclick=function(){show('kajian')};
@@ -866,7 +933,7 @@ function handleShare(){var q=new URLSearchParams(location.search);if(!q.has('tit
 
 /* ================= mulai ================= */
 window.QR={st:st,saveState:saveState,day:day,esc:esc,toast:toast,head:head,show:show,openEditor:openEditor,say:say,readJSON:readJSON,writeJSON:writeJSON,safeUrl:safeUrl,when:when,record:record,todayKey:todayKey,remoteItems:function(){return remote.items||[]},onShow:{},
-  state:function(){return state},targets:function(k){return targets(k)},setFeedFilter:function(f){feedFilter=f;resetFeed()},
+  state:function(){return state},targets:function(k){return targets(k)},setFeedFilter:function(f){feedFilter=f;resetFeed();if(QR.paintToc&&state.view==='feed')QR.paintToc('feed')},feedFilter:function(){return feedFilter},
   longDate:function(d){return HARI[d.getDay()]+', '+d.getDate()+' '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][d.getMonth()]+' '+d.getFullYear()},
   hijriText:function(){var h=hijri();if(!h||!h.m)return '';return h.d+' '+['Muharam','Safar','Rabiulawal','Rabiulakhir','Jumadilawal','Jumadilakhir','Rajab','Syakban','Ramadan','Syawal','Zulkaidah','Zulhijah'][h.m-1]+' '+h.y+' H'}};
 document.addEventListener('DOMContentLoaded',function(){
@@ -884,5 +951,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 <script src="pikiran.js"></script>
 <script src="home.js"></script>
 <script src="tahap2.js"></script>
+<script src="sudoku.js"></script>
+<script src="book.js"></script>
 </body>
 </html>

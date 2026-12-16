@@ -222,45 +222,61 @@
     return '<div class="walls" id="walls">' + w1 + w2 + '</div><div class="dots"><i class="on"></i><i></i></div>';
   }
 
-  /* =================== beranda: tema Jurnal =================== */
-  var TABS = [['shalat', 'Shalat'], ['quran', 'Qur\'an'], ['kajian', 'Kajian'], ['dzikir', 'Dzikir'], ['english', 'English'], ['info', 'Info'], ['pikiran', 'Pikiran'], ['prog', 'Saya']];
+  /* =================== beranda: buku (halaman "Hari ini") =================== */
+  var TABS = [['qaraa', 'Qara\'a'], ['belajar', 'Belajar'], ['kerja', 'Kerja'], ['pikiran', 'Pikiran'], ['rehat', 'Rehat']];
+  var IC = {
+    kal: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    saya: '<svg class="i" viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 14 0c0 4-3 7-7 10z"/><path d="M12 14V8M9.5 10.5 12 8l2.5 2.5"/></svg>',
+    set: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>'
+  };
+  var tgOpen = false;
+  function ring(done, total) { var f = total ? done / total : 0, c = 2 * Math.PI * 15; return '<svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(1) + '"/></svg>'; }
+  function weekStrip() {
+    if (!Q.calDay) return '';
+    var n = new Date(), s = new Date(n); s.setHours(0, 0, 0, 0); s.setDate(s.getDate() - (s.getDay() + 6) % 7);
+    var H = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], cells = '', today = Q.calDay(n);
+    for (var i = 0; i < 7; i++) { var d = new Date(s); d.setDate(s.getDate() + i); var c = Q.calDay(d);
+      cells += '<span class="wd' + (c.weekend ? ' we' : '') + (c.libur ? (c.libur.jenis === 'l' ? ' ln' : ' cb') : '') + (c.key === today.key ? ' td' : '') + '"><small>' + H[i] + '</small><b>' + d.getDate() + '</b><small>' + (c.hijri ? c.hijri.d : '') + '</small>' + (c.due ? '<i class="dot"></i>' : '') + '</span>'; }
+    var info = today.libur ? (today.libur.jenis === 'l' ? 'Libur nasional: ' : 'Cuti bersama: ') + today.libur.nama : today.weekend ? 'Libur akhir pekan' : 'Seragam hari ini: ' + (today.dress || 'belum diisi');
+    return '<button class="card weekstrip" data-go="kalender" aria-label="Buka kalender"><span class="wrow">' + cells + '</span><span class="hint" style="margin:0">' + esc(info) + ' · <u>kalender</u></span></button>';
+  }
   function jurnal() {
     var d = new Date(), hj = Q.hijriText ? Q.hijriText(d) : '';
-    var h = '<div class="journal"><div class="page"><div class="brand">QUIET ROOM</div><h1 style="font-size:36px">Hari ini</h1><div class="sub">' + esc(Q.longDate(d)) + (hj ? ' · ' + esc(hj) : '') + '</div>' +
-      '<button class="card" data-go="shalat" style="margin-top:12px;border-style:dashed"><span class="hint">Shalat berikutnya</span><span style="font-family:var(--title);font-size:30px;line-height:1.05" data-next="1">…</span><span class="hint" data-left="1"></span></button>' +
-      '<div class="section" style="padding:14px 0 6px">Target</div><div id="jTargets"></div>' +
+    return '<div class="journal"><div class="page">' +
+      '<div class="pagehead"><div class="brand">QUIET ROOM</div><div class="pgicons"><button class="iconbtn" data-go="kalender" aria-label="Kalender">' + IC.kal + '</button><button class="iconbtn" data-go="prog" aria-label="Saya dan progres">' + IC.saya + '</button><button class="iconbtn" data-go="set" aria-label="Pengaturan">' + IC.set + '</button></div></div>' +
+      '<h1 style="font-size:36px;margin-top:0">Hari ini</h1><div class="sub">' + esc(Q.longDate(d)) + (hj ? ' · ' + esc(hj) : '') + '</div>' +
+      '<button class="card" data-go="shalat" style="margin-top:12px;border-style:dashed"><span class="hint" style="margin:0">Shalat berikutnya</span><span style="font-family:var(--title);font-size:30px;line-height:1.05" data-next="1">…</span><span class="hint" style="margin:0" data-left="1"></span></button>' +
+      weekStrip() +
+      '<div id="jTargets"></div>' +
+      '<div id="jTasks"></div>' +
       '<div class="section" style="padding:14px 0 6px">Lagi mikir apa sih?</div>' +
       '<textarea id="jDump" rows="3" placeholder="Tulis saja, nanti dipilah."></textarea><div class="chips" style="margin-top:8px" id="jMood"></div>' +
       '<div class="acts" style="margin-top:8px"><button class="act pri" id="jSave">Simpan</button><button class="act" data-go="pikiran">Buka semua pikiran <span data-pcount="1"></span></button></div>' +
-      '<div class="acts" style="margin-top:14px"><button class="act" data-go="tugas">Tugas</button><button class="act" data-go="kalender">Kalender</button><button class="act" data-go="fokus">Fokus</button><button class="act" data-go="sudoku">Sudoku</button></div>' +
-      '</div><nav class="jtabs" aria-label="Pembatas jurnal">' + TABS.map(function (t) { return '<button data-go="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav></div>';
-    return h;
+      '</div><nav class="jtabs" aria-label="Pembatas buku">' + TABS.map(function (t) { return '<button data-go="sec:' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav></div>';
   }
   var jMood = '';
   function renderJurnalBits() {
     if (!$('jTargets')) return;
-    var t = Q.targets ? Q.targets() : [];
-    $('jTargets').innerHTML = t.map(function (x) { return '<button class="row" data-go="' + (x[2] === 'feed' ? 'english' : x[2]) + '" style="width:100%;min-height:40px;border:0;border-bottom:1.5px dashed var(--soft);background:none;font-size:16px;text-align:left"><span>' + (x[1] ? '☑ ' : '☐ ') + esc(x[0]) + '</span><span class="hint">›</span></button>'; }).join('');
+    var t = Q.targets ? Q.targets() : [], done = t.filter(function (x) { return x[1]; }).length;
+    $('jTargets').innerHTML = '<button class="tgline" id="jTgToggle" aria-expanded="' + tgOpen + '">' + ring(done, t.length) + '<span><b>Target ' + done + '/' + t.length + '</b>' + (done === t.length && t.length ? ' · lengkap, alhamdulillah' : '') + '</span><span class="hint" style="margin:0">' + (tgOpen ? '▾' : '▸') + '</span></button>' +
+      (tgOpen ? t.map(function (x) { return '<button class="row" data-go="' + (x[2] === 'feed' ? 'english' : x[2]) + '" style="width:100%;min-height:38px;border:0;border-bottom:1.5px dashed var(--line);background:none;font-size:16px;text-align:left"><span>' + (x[1] ? '☑ ' : '☐ ') + esc(x[0]) + '</span><span class="hint">›</span></button>'; }).join('') : '');
+    var tk = Q.tasks ? Q.tasks().filter(function (x) { return !x.done && (!x.due || x.due <= Q.todayKey()); }).sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : 1; }) : [];
+    $('jTasks').innerHTML = '<div class="section" style="padding:14px 0 6px">Tugas hari ini</div>' + (tk.length ? tk.slice(0, 3).map(function (x) { return '<div class="row" style="justify-content:flex-start;gap:10px;min-height:40px;border-bottom:1.5px dashed var(--line)"><button class="tcheck" data-jtask="' + x.id + '" aria-label="Tandai selesai"></button><span style="flex:1">' + esc(x.text) + '</span><span class="tag' + (x.label === 'kantor' ? '' : ' dash') + '" style="font-size:12px">' + (x.label === 'kantor' ? 'Kantor' : 'Pribadi') + '</span></div>'; }).join('') : '<div class="hint" style="margin:0">Belum ada tugas untuk hari ini.</div>') +
+      '<div class="acts" style="margin-top:6px"><button class="act" data-go="tugas">' + (tk.length > 3 ? 'Lihat ' + (tk.length - 3) + ' tugas lainnya' : 'Buka tugas') + '</button></div>';
     $('jMood').innerHTML = [['ringan', 'Ringan'], ['biasa', 'Biasa'], ['berat', 'Berat']].map(function (m) { return '<button class="chip' + (jMood === m[0] ? ' on' : '') + '" data-jmood="' + m[0] + '">' + m[1] + '</button>'; }).join('');
   }
 
   function renderHome() {
     var b = $('homeBody');
-    b.innerHTML = '<div class="homebar"><button class="iconbtn" data-go="set" aria-label="Pengaturan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div>' +
-      (st.ui.theme === 'jurnal' ? jurnal() : kamar());
-    if (st.ui.theme === 'jurnal') renderJurnalBits();
-    else {
-      var lv = b.querySelector('[data-leaves]'); if (lv) lv.innerHTML = leaves();
-      var dn = b.querySelector('[data-daynum]'); if (dn) dn.textContent = new Date().getDate();
-      var walls = $('walls'); if (walls) walls.addEventListener('scroll', function () { var i = Math.round(walls.scrollLeft / walls.clientWidth); b.querySelectorAll('.dots i').forEach(function (d, j) { d.classList.toggle('on', j === i); }); }, {passive: true});
-    }
+    b.innerHTML = jurnal();
+    renderJurnalBits();
     paintPrayer(); if (Q.paintPikiranCount) Q.paintPikiranCount();
   }
 
   /* =================== pengaturan + cadangan =================== */
   function renderSet() {
     var bk = st.backup, h = '';
-    h += '<div class="card">' + Q.head('Tema beranda', 0, '') + '<div class="chips">' + [['kamar', 'Kamar'], ['jurnal', 'Jurnal']].map(function (t) { return '<button class="chip' + (st.ui.theme === t[0] ? ' on' : '') + '" data-theme="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="hint">Isi dan data sama; yang berganti hanya tampilan beranda.</div></div>';
+    h += Q.bookSettingsHTML ? Q.bookSettingsHTML() : '';
     h += '<div class="card">' + Q.head('Lokasi jadwal shalat', 0, '') + '<div class="chips"><button class="chip' + (st.locSet.mode === 'gps' ? ' on' : '') + '" data-locmode="gps">Otomatis (GPS)</button><button class="chip' + (st.locSet.mode === 'manual' ? ' on' : '') + '" data-locmode="manual">Atur manual</button></div>' +
       (st.locSet.mode === 'manual' ? '<label class="lbl" for="sProv" style="margin-top:8px">Provinsi</label><input type="text" id="sProv" value="' + esc(st.locSet.prov) + '"><label class="lbl" for="sKab" style="margin-top:8px">Kabupaten/kota</label><input type="text" id="sKab" value="' + esc(st.locSet.kab || 'Sumedang') + '"><div class="acts" style="margin-top:8px"><button class="act pri" id="sLocSave">Simpan lokasi</button></div>' : '<div class="hint">Lokasi diambil saat QR dibuka. Kalau izin ditolak, dipakai Sumedang.</div>') + '</div>';
     h += '<div class="card">' + Q.head('Cadangan Google Drive', 0, '') +
@@ -307,9 +323,9 @@
   }
 
   /* =================== kejadian =================== */
-  var SOON = {sudoku: 'Sudoku harian'};
+  
   function go(where) {
-    if (SOON[where]) { Q.toast(SOON[where] + ' hadir di tahap berikutnya'); return; }
+    if (where.indexOf('sec:') === 0) { if (Q.openSection) Q.openSection(where.slice(4)); return; }
     if (where === 'english') { Q.setFeedFilter('english'); Q.show('feed'); return; }
     if (where === 'info') { Q.setFeedFilter('tekno'); Q.show('feed'); return; }
     Q.show(where);
@@ -322,6 +338,8 @@
     if (e.target.id === 'sLocSave') { st.locSet.prov = $('sProv').value.trim() || 'Jawa Barat'; st.locSet.kab = $('sKab').value.trim() || 'Sumedang'; st.loc = null; Q.saveState(); refreshTimes(true); Q.toast('Lokasi disimpan'); return; }
     if (e.target.id === 'sBackup') { st.script = $('sUrl').value.trim(); st.backup.token = $('sTok').value.trim(); Q.saveState(); backup(true); return; }
     if (e.target.id === 'sRestore') { st.script = $('sUrl').value.trim(); st.backup.token = $('sTok').value.trim(); Q.saveState(); restore(); return; }
+    if (e.target.closest('#jTgToggle')) { tgOpen = !tgOpen; renderJurnalBits(); return; }
+    if ((b = e.target.closest('[data-jtask]'))) { if (Q.taskDone) Q.taskDone(b.dataset.jtask); b.textContent = '✓'; setTimeout(renderJurnalBits, 350); Q.toast('Selesai. Satu beban berkurang.'); return; }
     if ((b = e.target.closest('[data-jmood]'))) { jMood = jMood === b.dataset.jmood ? '' : b.dataset.jmood; renderJurnalBits(); return; }
     if (e.target.id === 'jSave') { var t = $('jDump').value.trim(); if (!t) { Q.toast('Tulis dulu, sependek apa pun'); return; } Q.addThought(t, jMood); $('jDump').value = ''; jMood = ''; renderJurnalBits(); if (Q.paintPikiranCount) Q.paintPikiranCount(); Q.toast('Tersimpan. Pilah nanti di Pikiran.'); return; }
   });
