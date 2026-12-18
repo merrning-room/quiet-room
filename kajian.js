@@ -1,9 +1,8 @@
 /* Quiet Room — modul Kajian: Hadits Arbain, jelajah kitab hadits, dan Sirah Nabawiyah.
-   Hadits: dataset hadith-api (fawazahmed0) lewat CDN jsDelivr. */
+   Hadits: salinan dataset hadith-api (fawazahmed0) yang tersimpan di aplikasi (data-arbain.json, data-hadits-*.bin). */
 (function () {
   'use strict';
   var Q = window.QR, $ = function (id) { return document.getElementById(id); };
-  var HAPI = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/';
   var TITLES = window.QR_ARBAIN || [], SIRAH = window.QR_SIRAH || [], SHALAT = window.QR_SHALAT || [];
   var st = Q.st; st.kajian = st.kajian || {}; var K = st.kajian;
   K.arb = K.arb || {};    // nomor -> 1 dipelajari, 2 hafal
@@ -14,7 +13,6 @@
   var BOOKS = [['bukhari', 'Shahih Bukhari'], ['muslim', 'Shahih Muslim'], ['abudawud', 'Sunan Abu Dawud'], ['tirmidzi', 'Jami\' At-Tirmidzi'], ['nasai', 'Sunan An-Nasa\'i'], ['ibnmajah', 'Sunan Ibnu Majah'], ['malik', 'Muwaththa\' Malik']];
   var SLUG = {tirmidzi: 'tirmidhi'};
 
-  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   function shuffleOpts(q) {
     var idx = q.o.map(function (_, i) { return i; }).sort(function () { return Math.random() - .5; });
     return {o: idx.map(function (i) { return q.o[i]; }), a: idx.indexOf(q.a)};
@@ -26,13 +24,7 @@
   }
   function loadNawawi() {
     if (nawawi) return Promise.resolve(nawawi);
-    var c = Q.readJSON('quietroom.nawawi.v1', null);
-    if (c && c.ar && c.ar.length) { nawawi = c; return Promise.resolve(c); }
-    return Promise.all([getJSON(HAPI + 'ara-nawawi.min.json'), getJSON(HAPI + 'eng-nawawi.min.json').catch(function () { return {hadiths: []}; })]).then(function (r) {
-      var pick = function (j) { return (j.hadiths || []).map(function (h) { return {n: h.hadithnumber, t: h.text}; }); };
-      nawawi = {ar: pick(r[0]), en: pick(r[1])};
-      Q.writeJSON('quietroom.nawawi.v1', nawawi); return nawawi;
-    });
+    return window.QR_ISI.load('data-arbain.json').then(function (d) { nawawi = d; return d; });
   }
   Q.loadNawawi = loadNawawi;
 
@@ -69,11 +61,11 @@
         '<div class="acts"><button class="act" data-arbset="1">Sudah dipelajari</button><button class="act pri" data-arbset="2">Sudah hafal</button><button class="act" data-arbcatat="1">Catat</button></div></div>';
       h += '<div class="acts" style="justify-content:space-between">' + (n > 1 ? '<button class="act" data-arb="' + (n - 1) + '">← ' + (n - 1) + '</button>' : '<span></span>') + (n < 42 ? '<button class="act pri" data-arb="' + (n + 1) + '">' + (n + 1) + ' →</button>' : '') + '</div>';
       $('kBody').innerHTML = h; $('kBody').dataset.en = en; window.scrollTo(0, 0);
-    }).catch(function (e) { $('kBody').innerHTML = '<button class="act" data-kback="1">← Daftar</button><div class="empty">Hadits gagal dimuat (' + Q.esc(e.message) + '). Perlu internet saat pertama kali.</div>'; });
+    }).catch(function (e) { $('kBody').innerHTML = '<button class="act" data-kback="1">← Daftar</button><div class="empty">Hadits gagal dimuat (' + Q.esc(e.message) + ').</div>'; });
   }
   function arbQuiz() {
     loadNawawi().then(function (d) {
-      if (!d.en.length) { $('kQuiz').innerHTML = '<div class="hint">Kuis butuh terjemahan Inggris, yang belum termuat.</div>'; return; }
+      if (!d.en.length) { $('kQuiz').innerHTML = '<div class="hint">Kuis butuh terjemahan Inggris, yang belum tersedia.</div>'; return; }
       var n = 1 + Math.floor(Math.random() * 42), en = (d.en.filter(function (x) { return +x.n === n; })[0] || {}).t || '';
       var others = TITLES.map(function (t, i) { return i + 1; }).filter(function (i) { return i !== n; }).sort(function () { return Math.random() - .5; }).slice(0, 3);
       var q = {q: '"' + en.slice(0, 260) + (en.length > 260 ? '…' : '') + '" — Hadits ini tentang…', o: [TITLES[n - 1]].concat(others.map(function (i) { return TITLES[i - 1]; })), a: 0};
@@ -88,19 +80,24 @@
     h += '<div id="kHadith"><div class="empty">Memuat…</div></div>';
     $('kBody').innerHTML = h; loadHadith();
   }
+  var loadedBook = '';
   function loadHadith() {
     var slug = SLUG[K.book] || K.book, n = K.num, box = $('kHadith');
     box.innerHTML = '<div class="empty">Memuat hadits ' + n + '…</div>';
-    Promise.all([getJSON(HAPI + 'ind-' + slug + '/' + n + '.min.json'), getJSON(HAPI + 'ara-' + slug + '/' + n + '.min.json').catch(function () { return null; })]).then(function (r) {
-      var id = (r[0].hadiths || [])[0] || {}, ar = r[1] && (r[1].hadiths || [])[0] || {}, meta = r[0].metadata || {};
-      var grades = (id.grades || ar.grades || []).map(function (g) { return Q.esc(g.name) + ': ' + Q.esc(g.grade); }).join(' · ');
+    var file = 'data-hadits-' + slug + '.bin';
+    if (loadedBook !== file) { window.QR_ISI.drop(/^data-hadits-/); loadedBook = file; }
+    window.QR_ISI.load(file).then(function (d) {
+      if (K.num !== n || (SLUG[K.book] || K.book) !== slug) return;
+      var row = d.h[n]; if (!row) throw new Error('nomor tidak ada di kitab ini');
+      var ar = {text: row[0]}, id = {text: row[1]};
+      var grades = (row[2] || []).map(function (g) { return Q.esc(g[0]) + ': ' + Q.esc(g[1]); }).join(' · ');
       var bookName = (BOOKS.filter(function (b) { return b[0] === K.book; })[0] || [])[1];
-      var sec = meta.section ? Object.keys(meta.section).map(function (k) { return meta.section[k]; }).filter(Boolean)[0] : '';
+      var sec = (d.s.filter(function (s) { return n >= s[0] && n <= s[1]; })[0] || [])[2] || '';
       box.innerHTML = '<div class="card">' + Q.head(bookName + ' no. ' + n, 0, sec ? '<span>' + Q.esc(sec) + '</span>' : '') +
         (ar.text ? '<div class="ar sm" lang="ar">' + Q.esc(ar.text) + '</div>' : '') +
-        '<div class="body">' + Q.esc(id.text || '(teks tidak tersedia)') + '</div>' +
+        '<div class="body">' + Q.esc(id.text || (ar.text ? '(Terjemahan Indonesia nomor ini kosong di datasetnya.)' : '(Teks nomor ini kosong di datasetnya.)')) + '</div>' +
         (grades ? '<div class="meta">Derajat: ' + grades + '</div>' : '<div class="meta">Derajat hadits tidak tercantum di dataset untuk nomor ini.</div>') +
-        '<div class="hint">Sumber: dataset hadith-api (fawazahmed0). Asal terjemahan Indonesianya tidak disebutkan di dataset; untuk rujukan, cocokkan dengan kitab cetak.</div>' +
+        '<div class="hint">Sumber: dataset hadith-api (fawazahmed0), tersimpan di aplikasi. Asal terjemahan Indonesianya tidak disebutkan di dataset; untuk rujukan, cocokkan dengan kitab cetak.</div>' +
         '<div class="acts"><button class="act pri" data-hread="1">Sudah dibaca</button><button class="act" data-hcatat="1">Catat</button></div></div>';
       box.dataset.txt = (bookName + ' no. ' + n + ' — ' + (id.text || '')).slice(0, 600);
     }).catch(function (e) { box.innerHTML = '<div class="empty">Hadits nomor ' + n + ' tidak ditemukan atau gagal dimuat (' + Q.esc(e.message) + ').</div>'; });
@@ -126,7 +123,7 @@
       (x.alt || []).forEach(function (a) {
         c += '<details class="arti"><summary>' + Q.esc(a.t) + '</summary><div class="ar sm" lang="ar">' + Q.esc(a.ar) + '</div><div class="lat">' + Q.esc(a.la) + '</div><p>' + Q.esc(a.tr) + '</p><div class="meta">' + Q.esc(a.src) + '</div></details>';
       });
-      c += '<div class="acts">' + (x.quran ? '<button class="act" data-shquran="' + x.quran + '">Dengar di tab Qur\'an</button>' : '') +
+      c += '<div class="acts">' + (x.quran ? '<button class="act" data-shquran="' + x.quran + '">Buka di tab Qur\'an</button>' : '') +
         (x.ar ? (ok ? '<button class="act" data-shset="0" data-id="' + x.id + '">Belum hafal</button>' : '<button class="act pri" data-shset="1" data-id="' + x.id + '">Sudah hafal</button>') : '') + '</div>';
       return c + '</div>';
     }).join('');
@@ -150,7 +147,7 @@
     var next = -1; for (var i = 0; i < SIRAH.length; i++) { if (!K.sir[i]) { next = i; break; } }
     if (next >= 0) h += '<div class="acts"><button class="act pri" data-sir="' + next + '">Lanjut: ' + Q.esc(SIRAH[next].t) + '</button></div>';
     if (vids.length) h += '<div class="section" style="padding:6px 0">Video kajian sirah</div>' + vids.slice(0, 6).map(function (v) {
-      return '<div class="card"><img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + encodeURIComponent(v.videoId) + '/hqdefault.jpg"><div><b>' + Q.esc(v.title) + '</b></div><div class="acts"><a class="act pri" target="_blank" rel="noopener" href="' + Q.esc(Q.safeUrl(v.link)) + '">Tonton</a></div></div>'; }).join('');
+      return '<div class="card"><div><b>' + Q.esc(v.title) + '</b></div><div class="acts"><a class="act pri" target="_blank" rel="noopener" href="' + Q.esc(Q.safeUrl(v.link)) + '">Tonton</a></div></div>'; }).join('');
     else h += '<div class="hint">Video kajian sirah akan muncul di sini setelah playlist-nya ditambahkan ke Apps Script.</div>';
     h += '<div class="section" style="padding:6px 0">Perjalanan hidup Nabi ﷺ</div>';
     h += SIRAH.map(function (e, i) {

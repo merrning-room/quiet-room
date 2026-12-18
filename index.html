@@ -2,15 +2,15 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<!-- Pengunci: aplikasi hanya boleh memuat kode, font, gambar dan data dari dirinya sendiri; pengecualian hanya Apps Script milik pengguna (berita & cadangan) dan audio berita. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' blob: data: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF8F2">
 <title>Quiet Room</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@600;700&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="font.css">
 <style>
 :root{
   --paper:#FAF8F2; --ink:#2F2F2D; --soft:#62625E; --line:#2F2F2D;
@@ -20,6 +20,7 @@
   --hand:'Patrick Hand','Comic Sans MS',cursive; --title:'Caveat','Patrick Hand',cursive;
   --hl:rgba(255,226,92,.55);
 }
+select.pick{width:100%;font:inherit;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:inherit;padding:0 8px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:16px}
 body{min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
@@ -472,7 +473,7 @@ body.hasSlim #topbar{padding-right:30px}
   <header class="top">
     <div class="brand">QUIET ROOM</div>
     <h1>Al-Qur'an</h1>
-    <div class="sub">Baca, dengarkan, renungkan, hafalkan.</div>
+    <div class="sub">Baca, renungkan, hafalkan.</div>
   </header>
   <div class="list" id="qBody"></div>
 </section>
@@ -607,6 +608,8 @@ body.hasSlim #topbar{padding-right:30px}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="isi.js"></script>
+<script src="data-ayat.js"></script>
 <script src="content.js"></script>
 <script src="dzikir.js"></script>
 <script>
@@ -734,7 +737,6 @@ function JN(j){return String(j).split(' / ').map(function(t){return {v:'kata ker
 var CATN={english:'English',islam:'Islam',tekno:'Teknologi',info:'Info hangat'};
 function remoteCard(it){
   var link=safeUrl(it.link),h='<div class="card" data-rid="'+esc(it.id)+'">'+head(CATN[it.cat]||it.cat,it.cat!=='english','<span>'+esc(it.source)+(it.date?' · '+when(Date.parse(it.date)):'')+'</span>');
-  if(it.cat==='islam'&&it.videoId){h+='<img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(it.videoId)+'/hqdefault.jpg">'}
   h+='<div class="q" lang="'+(it.cat==='english'?'en':'id')+'"><b>'+esc(it.title)+'</b></div>';
   if(it.summary)h+='<div class="body" lang="'+(it.cat==='english'?'en':'id')+'">'+esc(it.summary)+'</div>';
   if(safeUrl(it.audio))h+='<audio controls preload="none" src="'+esc(it.audio)+'"></audio>';
@@ -909,7 +911,7 @@ function renderDzikir(){
   if(dzTab==='doa'&&DOA&&DOA.items&&DOA.items.length){renderDoaApi();return}
   var items=dzItems(dzTab),d=dzState()[dzTab]||{},counted=dzTab!=='doa';
   if(counted){var done=dzDone(dzTab);$('dzBar').innerHTML=done+' dari '+items.length+' bacaan selesai'+(done===items.length?' · <b>Alhamdulillah, lengkap.</b>':'')+' <button class="act" style="margin-left:6px;min-height:34px" data-dzreset="1">Ulangi</button>'}
-  else $('dzBar').innerHTML=dzTab==='doa'?'<div class="hint">Daftar doa dari equran.id belum termuat (butuh internet). Sementara ini memakai daftar bawaan.</div>':'';
+  else $('dzBar').innerHTML=dzTab==='doa'?'<div class="hint">Kumpulan doa belum termuat. Sementara ini memakai daftar bawaan.</div>':'';
   var pre='';
   if(dzTab==='tahajud'&&DZ.tahajudInfo)pre='<div class="card" style="border-style:dashed">'+head('Sepertiga malam terakhir',1,'')+'<p>'+esc(DZ.tahajudInfo.tr)+'</p><div class="meta">'+esc(DZ.tahajudInfo.src)+'</div><div class="hint">Urutan di bawah: saat terbangun → doa shalat malam → qunut witir (jika dibaca) → doa akhir witir → dzikir setelah salam witir.</div></div>';
   if(dzTab==='rajab'&&DZ.rajabInfo){var hj=hijri(),R=DZ.rajabInfo;
@@ -920,7 +922,7 @@ function renderDzikir(){
     h+='<div class="lat">'+esc(t.la)+'</div>';
     h+='<details class="arti"><summary>Arti</summary><p>'+esc(t.tr)+'</p></details>';
     h+='<div class="meta">'+esc(x.src||'')+'</div>';
-    if(DOA&&DOA.items){var mt=doaMatch(t.ar);h+='<div class="meta">'+(mt?'<span class="mark">cocok dengan equran.id</span> <span>'+esc(mt.nama)+'</span>':'<span>Belum ditemukan padanannya di data equran.id; cocokkan dengan buku pegangan.</span>')+'</div>'}
+    if(DOA&&DOA.items){var mt=doaMatch(t.ar);h+='<div class="meta">'+(mt?'<span class="mark">ada di kumpulan doa</span> <span>'+esc(mt.nama)+(mt.src?' · '+esc(mt.src):'')+'</span>':'<span>Belum ada padanannya di kumpulan doa; cocokkan dengan buku pegangan.</span>')+'</div>'}
     if(x.note)h+='<div class="expl" style="font-size:14px">'+esc(x.note)+'</div>';
     if(counted)h+='<div class="cnt"><button class="tap" data-tap="1" aria-label="Hitung bacaan '+esc(x.t)+'">'+(ok?'✓':c)+'<small>'+(ok?'selesai':'dari '+x.n)+'</small></button><span class="hint">'+(ok?'Selesai. Lanjut ke bacaan berikutnya.':'Ketuk setiap selesai membaca satu kali.')+'</span></div>';
     return h+'</div>'}).join('');
@@ -967,10 +969,10 @@ function dailyCards(){
 function fillDaily(){
   var dn=Math.floor(Date.now()/864e5),sn=(dn%114)+1,box=$('dailyAyat');
   if(box&&QR.quranSurah)QR.quranSurah(sn).then(function(d){var ay=d.ayat||[];if(!ay.length)throw new Error('kosong');var a=ay[(dn*7)%ay.length];
-    box.innerHTML=head('Ayat hari ini',0,'<span>QS '+esc(d.namaLatin||'')+' '+sn+':'+a.nomorAyat+'</span>')+'<div class="ar'+(String(a.teksArab).length>200?' sm':'')+'" lang="ar">'+esc(a.teksArab)+'</div><div class="body">'+esc(a.teksIndonesia||'')+'</div><div class="acts"><button class="act pri" data-gosurah="'+sn+'" data-ayat="'+a.nomorAyat+'">Baca surahnya</button></div>'}).catch(function(){if(box)box.innerHTML=head('Ayat hari ini',0,'')+'<div class="hint">Butuh internet untuk memuat ayat hari ini.</div>'});
+    box.innerHTML=head('Ayat hari ini',0,'<span>QS '+esc(d.namaLatin||'')+' '+sn+':'+a.nomorAyat+'</span>')+'<div class="ar'+(String(a.teksArab).length>200?' sm':'')+'" lang="ar">'+esc(a.teksArab)+'</div><div class="body">'+esc(a.teksIndonesia||'')+'</div><div class="acts"><button class="act pri" data-gosurah="'+sn+'" data-ayat="'+a.nomorAyat+'">Baca surahnya</button></div>'}).catch(function(){if(box)box.innerHTML=head('Ayat hari ini',0,'')+'<div class="hint">Ayat hari ini belum bisa dimuat.</div>'});
   var hb=$('dailyHadits');
   if(hb&&QR.loadNawawi)QR.loadNawawi().then(function(d){var n=QR.nextArbain(),ar=(d.ar.filter(function(x){return +x.n===n})[0]||{}).t||'';
-    hb.innerHTML=head('Hadits hari ini',1,'<span>Arbain Nawawi ke-'+n+'</span>')+'<div class="q"><b>'+esc((window.QR_ARBAIN||[])[n-1]||'')+'</b></div>'+(ar?'<div class="ar sm" lang="ar">'+esc(ar.length>320?ar.slice(0,320)+'…':ar)+'</div>':'')+'<div class="acts"><button class="act pri" data-goarb="'+n+'">Pelajari</button></div>'}).catch(function(){if(hb)hb.innerHTML=head('Hadits hari ini',1,'')+'<div class="hint">Butuh internet untuk memuat hadits.</div>'});
+    hb.innerHTML=head('Hadits hari ini',1,'<span>Arbain Nawawi ke-'+n+'</span>')+'<div class="q"><b>'+esc((window.QR_ARBAIN||[])[n-1]||'')+'</b></div>'+(ar?'<div class="ar sm" lang="ar">'+esc(ar.length>320?ar.slice(0,320)+'…':ar)+'</div>':'')+'<div class="acts"><button class="act pri" data-goarb="'+n+'">Pelajari</button></div>'}).catch(function(){if(hb)hb.innerHTML=head('Hadits hari ini',1,'')+'<div class="hint">Hadits belum bisa dimuat.</div>'});
 }
 $('feed').addEventListener('click',function(e){var b;
   if((b=e.target.closest('[data-goto]'))){var g=b.dataset.goto;if(g==='feed'){feedFilter='english';resetFeed()}else show(g);e.stopPropagation();return}
@@ -978,15 +980,11 @@ $('feed').addEventListener('click',function(e){var b;
   if((b=e.target.closest('[data-goarb]'))){QR.openKajian('arbain',+b.dataset.goarb);return}
 },true);
 
-/* ================= doa dari equran.id ================= */
-var DOA=readJSON('quietroom.doa.v1',null),doaGrup='',doaQ='';
-function loadDoa(force){
-  if(DOA&&DOA.items&&DOA.items.length&&!force&&Date.now()-DOA.t<7*864e5)return Promise.resolve(DOA);
-  return fetch('https://equran.id/api/doa').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
-    var arr=Array.isArray(j)?j:Array.isArray(j.data)?j.data:(j.data&&Array.isArray(j.data.data))?j.data.data:[];
-    if(!arr.length)throw new Error('format tidak dikenali');
-    DOA={t:Date.now(),items:arr.map(function(x){return {id:x.id,nama:x.nama||x.judul||'',ar:x.ar||x.arab||'',tr:x.tr||x.latin||'',idn:x.idn||x.arti||'',grup:x.grup||'',tag:x.tag||[],tentang:x.tentang||''}})};
-    writeJSON('quietroom.doa.v1',DOA);if(state.view==='dzikir')renderDzikir();return DOA}).catch(function(e){return DOA});
+/* ================= kumpulan doa (data-doa.json, tersimpan di aplikasi) ================= */
+var DOA=null,doaGrup='',doaQ='';
+function loadDoa(){
+  if(DOA)return Promise.resolve(DOA);
+  return window.QR_ISI.load('data-doa.json').then(function(a){DOA={items:a};if(state.view==='dzikir')renderDzikir();return DOA}).catch(function(){return DOA});
 }
 function normAr(s){return String(s||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A]/g,'')}
 function doaMatch(ar){if(!DOA||!DOA.items)return null;var a=normAr(ar);if(a.length<6)return null;
@@ -999,7 +997,7 @@ function renderDoaApi(){
     gl.map(function(g){return '<button class="chip'+(doaGrup===g?' on':'')+'" data-doag="'+esc(g)+'">'+esc(g)+' ('+grups[g]+')</button>'}).join('')+'</div>';
   $('dzList').innerHTML=list.length?list.map(function(x){return '<div class="card">'+head(x.nama||'Doa',1,x.grup?'<span>'+esc(x.grup)+'</span>':'')+
     '<div class="ar'+(String(x.ar).length>200?' sm':'')+'" lang="ar">'+esc(x.ar)+'</div><div class="lat">'+esc(x.tr)+'</div><details class="arti"><summary>Arti</summary><p>'+esc(x.idn)+'</p></details>'+
-    (x.tentang?'<details class="arti"><summary>Sumber & keterangan</summary><p style="white-space:pre-wrap">'+esc(x.tentang)+'</p></details>':'')+'</div>'}).join('')+'<div class="hint">Data doa dari equran.id.</div>':'<div class="empty">Doa tidak ditemukan.</div>';
+    (x.tentang?'<details class="arti"><summary>Sumber & keterangan</summary><p style="white-space:pre-wrap">'+esc(x.tentang)+'</p></details>':'')+'</div>'}).join('')+'<div class="hint">Kumpulan doa Fitrahive (dua-dhikr), tersimpan di aplikasi. Rujukan hadits dari kumpulan itu; untuk dikutip, cocokkan dengan kitab.</div>':'<div class="empty">Doa tidak ditemukan.</div>';
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-doag]');if(!b)return;doaGrup=b.dataset.doag;renderDzikir()});
 document.addEventListener('input',function(e){if(e.target.id!=='doaSearch')return;doaQ=e.target.value;clearTimeout(window._dq);window._dq=setTimeout(function(){renderDoaApi();var s=$('doaSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)},300)});

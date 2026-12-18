@@ -68,7 +68,7 @@
   };
 
   /* ---------- ayat sampul ---------- */
-  // Rujukan saja; teks Arab & terjemahan Indonesia (Kemenag) diambil dari equran.id, terjemahan English (Saheeh International) dari quran-api di jsDelivr.
+  // Rujukan saja; teks Arab & terjemahan Indonesia (Kemenag) serta English (Saheeh International) diambil dari data di aplikasi.
   var AYAT = ['94:5-6', '93:3-5', '39:53', '12:87', '3:139', '65:3', '2:286', '2:216', '13:28', '2:152', '40:60', '50:16', '33:41-42',
     '2:153', '2:45', '14:7', '29:69', '13:11', '53:39', '94:7-8', '25:63', '96:1-5', '20:114', '58:11', '39:9', '103:1-3', '59:18'];
   var HB = null; try { HB = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {day: 'numeric', month: 'numeric'}); } catch (e) {}
@@ -85,21 +85,20 @@
     if (!p.length && d.getDay() === 5) p = ['62:9-10'];
     return p;
   }
-  var CKEY = 'quietroom.ayatcover.v1', CC = Q.readJSON(CKEY, {});
+  var CKEY = 'quietroom.ayatcover.v2', CC = Object.assign({}, Q.readJSON(CKEY, {}), window.QR_AYAT || {});
   function parseRef(r) { var m = /^(\d+):(\d+)(?:-(\d+))?$/.exec(r); return m ? {s: +m[1], a: +m[2], b: +(m[3] || m[2])} : null; }
   function fetchRef(r) {
     if (CC[r]) return Promise.resolve(CC[r]); var p = parseRef(r); if (!p || !Q.quranSurah) return Promise.reject(new Error('rujukan'));
     return Q.quranSurah(p.s).then(function (d) {
       var ay = (d.ayat || []).filter(function (x) { return x.nomorAyat >= p.a && x.nomorAyat <= p.b; }); if (!ay.length) throw new Error('ayat tidak ditemukan');
-      var rec = {name: d.namaLatin || ('QS ' + p.s), ar: ay.map(function (x) { return x.teksArab; }).join(' '), id: ay.map(function (x) { return x.teksIndonesia; }).join(' '), en: ''};
-      var ens = []; for (var i = p.a; i <= p.b; i++) ens.push(fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/eng-ummmuhammad/' + p.s + '/' + i + '.min.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return j.text || ''; }).catch(function () { return ''; }));
-      return Promise.all(ens).then(function (t) { rec.en = t.join(' ').trim(); CC[r] = rec; Q.writeJSON(CKEY, CC); return rec; });
+      var rec = {name: d.namaLatin || ('QS ' + p.s), ar: ay.map(function (x) { return x.teksArab; }).join(' '), id: ay.map(function (x) { return x.teksIndonesia; }).join(' '), en: ay.map(function (x) { return x.teksInggris; }).join(' ')};
+      CC[r] = rec; var own = {}; Object.keys(CC).forEach(function (k) { if (!(window.QR_AYAT || {})[k]) own[k] = CC[k]; }); Q.writeJSON(CKEY, own); return rec;
     });
   }
   Q.coverAyat = fetchRef;
   Q.coverAyatRandom = function () { var ks = Object.keys(CC); if (!ks.length) return null; var r = ks[Math.floor(Math.random() * ks.length)]; return Object.assign({ref: r}, CC[r]); };
   function prefetch() {
-    if (navigator.onLine === false) return; var all = AYAT.concat(st.ui.coverMine, ['62:9-10', '2:183', '2:185', '2:186', '97:1-5', '89:1-2', '22:37', '33:21', '9:36']), todo = all.filter(function (r) { return !CC[r]; }), i = 0;
+    var all = AYAT.concat(st.ui.coverMine, ['62:9-10', '2:183', '2:185', '2:186', '97:1-5', '89:1-2', '22:37', '33:21', '9:36']), todo = all.filter(function (r) { return !CC[r]; }), i = 0;
     (function next() { if (i >= todo.length) return; fetchRef(todo[i++]).catch(function () {}).then(function () { setTimeout(next, 400); }); })();
   }
   setTimeout(prefetch, 6000);
