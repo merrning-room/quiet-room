@@ -307,7 +307,7 @@
       '- Fokus: ' + w.o.fokus + ' menit dalam ' + w.o.fokusN + ' sesi\n' +
       '- Shalat 5 waktu ditandai: ' + w.o.sh + ' dari ' + (w.days * 5) + '\n' +
       (w.mood.n ? '- Mood: ' + w.mood.n + ' catatan, rata-rata ' + String(w.mood.avg).replace('.', ',') + ' dari 5' + (w.mood.top.length ? ', paling sering: ' + w.mood.top.join(', ') : '') + '\n' : '') +
-      '- Target Qur\'an tercapai ' + w.o.qOk + ' dari ' + w.days + ' hari; dzikir pagi ' + w.o.dzP + ', petang ' + w.o.dzS + ', shalat malam ' + w.o.tahajud + '; latihan English ' + w.o.en + ' soal\n' +
+      '- Target Qur\'an tercapai ' + w.o.qOk + ' dari ' + w.days + ' hari; dzikir pagi ' + w.o.dzP + ', petang ' + w.o.dzS + ', shalat malam ' + w.o.tahajud + '; latihan English ' + w.o.en + ' soal\n' + (function () { var y = Q.syukurWeek ? Q.syukurWeek(s.getTime(), e.getTime()) : null; return y && y.n ? '- Syukur diisi ' + y.days + ' hari (' + y.n + ' hal)\n' : ''; })() +
       (r.baik ? '- Yang berjalan baik: ' + r.baik + '\n' : '') + (r.depan ? '- Fokus minggu depan: ' + r.depan + '\n' : '') +
       '\nTolong bantu aku melihat pola dari ringkasan ini dan beri 2–3 saran kecil yang realistis untuk minggu depan. Jangan menghakimi.';
   }
@@ -322,7 +322,7 @@
       '<div><b>Tugas</b>: selesai kantor ' + w.doneK + ', pribadi ' + w.doneP + '. Masih terbuka ' + w.openN + (w.late ? ', <b>' + w.late + ' lewat tenggat</b>' : '') + '.</div>' +
       (w.nextWeek.length ? '<div><b>Tenggat minggu depan</b>:<br>' + w.nextWeek.map(function (x) { return '• ' + esc(x.text) + ' (' + esc(shortDate(x.due)) + ')'; }).join('<br>') + '</div>' : '') +
       (w.mood.n ? '<div><b>Mood</b>: ' + w.mood.n + ' catatan · rata-rata ' + String(w.mood.avg).replace('.', ',') + ' dari 5' + (w.mood.top.length ? ' · paling sering <b>' + w.mood.top.map(esc).join('</b>, <b>') + '</b>' : '') + '</div>' : '') +
-      '<div><b>Ibadah &amp; belajar</b>: shalat 5 waktu ' + w.o.sh + '/' + (w.days * 5) + ' · target Qur\'an ' + w.o.qOk + '/' + w.days + ' hari · dzikir pagi ' + w.o.dzP + ' · petang ' + w.o.dzS + ' · shalat malam ' + w.o.tahajud + ' · English ' + w.o.en + ' soal</div></div>' +
+      '<div><b>Ibadah &amp; belajar</b>: shalat 5 waktu ' + w.o.sh + '/' + (w.days * 5) + ' · target Qur\'an ' + w.o.qOk + '/' + w.days + ' hari · dzikir pagi ' + w.o.dzP + ' · petang ' + w.o.dzS + ' · shalat malam ' + w.o.tahajud + ' · English ' + w.o.en + ' soal</div>' + (function () { var y = Q.syukurWeek ? Q.syukurWeek(s.getTime(), e.getTime()) : null; return y && y.n ? '<div><b>Syukur</b>: diisi ' + y.days + ' hari · ' + y.n + ' hal' + (y.pick ? ' · <span class="hl">' + esc(y.pick.t) + '</span>' : '') + '</div>' : ''; })() + '</div>' +
       '<div class="card"><label class="lbl" for="rkBaik">Satu hal yang berjalan baik minggu ini</label><textarea id="rkBaik" rows="2">' + esc(r.baik || '') + '</textarea>' +
       '<label class="lbl" for="rkDepan">Satu hal yang ingin kujaga atau perbaiki minggu depan</label><textarea id="rkDepan" rows="2">' + esc(r.depan || '') + '</textarea>' +
       '<div class="acts"><button class="act pri" id="rkSave">Simpan catatan</button><button class="act" data-rkai="gemini">Bahas di Gemini</button><button class="act" data-rkai="claude">Bahas di Claude</button></div>' +

@@ -1,8 +1,9 @@
 /* Quiet Room — modul Al-Qur'an.
-   Teks Arab, latin, terjemahan dan tafsir Kemenag RI tersimpan di aplikasi (data-quran.bin, data-tafsir.bin). */
+   Sumber data: equran.id API v2 (teks & terjemahan bersumber Kemenag RI, audio dari everyayah.com). */
 (function () {
   'use strict';
   var Q = window.QR, $ = function (id) { return document.getElementById(id); };
+  var API = 'https://equran.id/api/v2';
   var TOTAL_AYAT = 6236;
   var BASMALAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
   var st = Q.st;
@@ -11,23 +12,32 @@
   S.max = S.max || {};          // ayat terjauh yang sudah dibaca per surah
   S.hafal = S.hafal || {};      // 's:a' -> 1 bila sudah hafal
   S.target = S.target || 20;    // target ayat per hari
+  S.qari = S.qari || '05';
   if (S.latin === undefined) S.latin = true;
   if (S.tr === undefined) S.tr = true;
 
   var view = {mode: 'list', surah: null, filter: 'semua', q: ''};
   var cache = {};               // surah detail di memori
+  var audio = new Audio(), playing = null, chain = false;
 
-  function brief(s, i) { return {nomor: i + 1, nama: s.n, namaLatin: s.l, jumlahAyat: s.ar.length, tempatTurun: s.t, arti: s.a}; }
-  function surahList() { return window.QR_ISI.load('data-quran.bin').then(function (d) { return d.map(brief); }); }
+  function getJSON(u) {
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { return j && j.data !== undefined ? j.data : j; });
+  }
+  function surahList() {
+    var c = Q.readJSON('quietroom.surat.v1', null);
+    if (c && c.length === 114) return Promise.resolve(c);
+    return getJSON(API + '/surat').then(function (d) {
+      var arr = Array.isArray(d) ? d : [];
+      if (arr.length) Q.writeJSON('quietroom.surat.v1', arr.map(function (s) {
+        return {nomor: s.nomor, nama: s.nama, namaLatin: s.namaLatin, jumlahAyat: s.jumlahAyat, tempatTurun: s.tempatTurun, arti: s.arti};
+      }));
+      return arr;
+    });
+  }
   function surahDetail(n) {
     if (cache[n]) return Promise.resolve(cache[n]);
-    return window.QR_ISI.load('data-quran.bin').then(function (all) {
-      var s = all[n - 1]; if (!s) throw new Error('surah ' + n + ' tidak ada');
-      var d = brief(s, n - 1);
-      d.ayat = s.ar.map(function (t, i) { return {nomorAyat: i + 1, teksArab: t, teksLatin: s.la[i], teksIndonesia: s.id[i], teksInggris: s.en[i]}; });
-      d.suratSelanjutnya = all[n] ? brief(all[n], n) : null; d.suratSebelumnya = n > 1 ? brief(all[n - 2], n - 2) : null;
-      cache[n] = d; return d;
-    });
+    return getJSON(API + '/surat/' + n).then(function (d) { cache[n] = d; return d; });
   }
   Q.quranSurah = surahDetail;
 
@@ -73,7 +83,7 @@
           '<span class="ar" style="font-size:24px;line-height:1.2" lang="ar">' + Q.esc(s.nama || '') + '</span></button>';
       }).join('');
     }).catch(function (e) {
-      if ($('qRows')) $('qRows').innerHTML = '<div class="empty">Daftar surah gagal dimuat (' + Q.esc(e.message) + ').</div>';
+      if ($('qRows')) $('qRows').innerHTML = '<div class="empty">Daftar surah gagal dimuat (' + Q.esc(e.message) + '). Pastikan ada internet untuk pembukaan pertama; setelah itu daftar tersimpan di HP.</div>';
     });
   }
   function hafalCount(s) { var n = 0, p = s + ':'; Object.keys(S.hafal).forEach(function (k) { if (k.indexOf(p) === 0) n++; }); return n; }
@@ -81,16 +91,20 @@
   /* ---------- membaca surah ---------- */
   var io = null;
   function renderRead(n, gotoAyat) {
-    view.mode = 'read'; view.surah = n;
+    view.mode = 'read'; view.surah = n; stopAudio();
     var body = $('qBody');
     body.innerHTML = '<div class="empty">Memuat surah…</div>';
     surahDetail(n).then(function (d) {
-      var ayat = d.ayat || [];
+      var ayat = d.ayat || [], qaris = Object.keys(d.audioFull || {}).sort();
+      if (qaris.length && qaris.indexOf(S.qari) < 0) S.qari = qaris[0];
       var h = '<div class="row" style="align-items:flex-start"><button class="act" data-back="1">← Daftar</button><div style="text-align:right"><div class="ar" style="font-size:30px;line-height:1.3" lang="ar">' + Q.esc(d.nama || '') + '</div><div class="hint">' + Q.esc(d.namaLatin || '') + ' · ' + Q.esc(d.arti || '') + ' · ' + (d.jumlahAyat || ayat.length) + ' ayat</div></div></div>';
       h += '<div class="acts">' +
         '<button class="act' + (S.latin ? ' pri' : '') + '" data-tog="latin">Latin</button>' +
         '<button class="act' + (S.tr ? ' pri' : '') + '" data-tog="tr">Terjemahan</button>' +
-        '<button class="act" data-hafal="' + n + '">Mode hafalan</button></div>';
+        '<button class="act" data-hafal="' + n + '">Mode hafalan</button>' +
+        '<button class="act" data-chain="1">Putar beruntun</button></div>';
+      if (qaris.length) h += '<label class="hint" style="display:flex;gap:8px;align-items:center">Qari <select id="qQari" style="font:inherit;min-height:38px;border:1.5px solid var(--line);border-radius:8px;background:transparent;padding:0 8px">' +
+        qaris.map(function (k) { return '<option value="' + k + '"' + (k === S.qari ? ' selected' : '') + '>Qari ' + k + '</option>'; }).join('') + '</select><span>nama qari per nomor belum saya pastikan</span></label>';
       if (n !== 1 && n !== 9) h += '<div class="ar" style="text-align:center" lang="ar">' + BASMALAH + '</div>';
       h += ayat.map(function (a) {
         var k = n + ':' + a.nomorAyat;
@@ -98,12 +112,12 @@
           '<div class="ar" lang="ar">' + Q.esc(a.teksArab) + '</div>' +
           (S.latin ? '<div class="lat">' + Q.esc(a.teksLatin || '') + '</div>' : '') +
           (S.tr ? '<div class="body">' + Q.esc(a.teksIndonesia || '') + '</div>' : '') +
-          '<div class="acts"><button class="act" data-tafsir="' + a.nomorAyat + '">Tafsir</button><button class="act" data-qcatat="' + a.nomorAyat + '">Catat</button><button class="act" data-qcover="' + n + ':' + a.nomorAyat + '">' + ((Q.st.ui && Q.st.ui.coverMine || []).indexOf(n + ':' + a.nomorAyat) >= 0 ? '✓ Ayat sampul' : 'Jadikan ayat sampul') + '</button></div><div class="tfs"></div></div>';
+          '<div class="acts"><button class="act" data-play="' + a.nomorAyat + '">Putar</button><button class="act" data-tafsir="' + a.nomorAyat + '">Tafsir</button><button class="act" data-qcatat="' + a.nomorAyat + '">Catat</button><button class="act" data-qcover="' + n + ':' + a.nomorAyat + '">' + ((Q.st.ui && Q.st.ui.coverMine || []).indexOf(n + ':' + a.nomorAyat) >= 0 ? '✓ Ayat sampul' : 'Jadikan ayat sampul') + '</button></div><div class="tfs"></div></div>';
       }).join('');
       var nx = d.suratSelanjutnya, pv = d.suratSebelumnya;
       h += '<div class="acts" style="justify-content:space-between">' + (pv && pv.nomor ? '<button class="act" data-open="' + pv.nomor + '">← ' + Q.esc(pv.namaLatin || ('QS ' + pv.nomor)) + '</button>' : '<span></span>') +
         (nx && nx.nomor ? '<button class="act pri" data-open="' + nx.nomor + '">' + Q.esc(nx.namaLatin || ('QS ' + nx.nomor)) + ' →</button>' : '') + '</div>';
-      h += '<div class="hint">Teks Arab, latin dan terjemahan: Kementerian Agama RI (lewat paket quran-pack), tersimpan di aplikasi.</div>';
+      h += '<div class="hint">Teks dan terjemahan: Kementerian Agama RI melalui equran.id.</div>';
       body.innerHTML = h;
       // tandai dibaca saat ayat terlihat
       if (io) io.disconnect();
@@ -113,22 +127,43 @@
       body.querySelectorAll('[data-ayat]').forEach(function (el) { if (el.classList.contains('card')) io.observe(el); });
       if (gotoAyat && $('ay-' + gotoAyat)) setTimeout(function () { $('ay-' + gotoAyat).scrollIntoView({block: 'start'}); }, 50); else window.scrollTo(0, 0);
     }).catch(function (e) {
-      body.innerHTML = '<button class="act" data-back="1">← Daftar</button><div class="empty">Surah gagal dimuat (' + Q.esc(e.message) + ').</div>';
+      body.innerHTML = '<button class="act" data-back="1">← Daftar</button><div class="empty">Surah gagal dimuat (' + Q.esc(e.message) + '). Perlu internet saat pertama kali membuka surah ini.</div>';
     });
   }
+  function ayatAudio(n, a) { var d = cache[n]; if (!d) return ''; var x = (d.ayat || [])[a - 1]; return x && x.audio ? (x.audio[S.qari] || x.audio[Object.keys(x.audio)[0]] || '') : ''; }
+  function play(n, a) {
+    var u = ayatAudio(n, a); if (!u) { Q.toast('Audio ayat tidak tersedia'); return; }
+    stopAudio(true); playing = {n: n, a: a}; audio.src = u; audio.play().catch(function () { Q.toast('Audio gagal diputar'); });
+    var b = document.querySelector('[data-play="' + a + '"]'); if (b) b.textContent = 'Berhenti';
+    var el = $('ay-' + a); if (el && chain) el.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  function stopAudio(keepChain) {
+    if (!keepChain) chain = false;
+    try { audio.pause(); } catch (e) {}
+    if (playing) { var b = document.querySelector('[data-play="' + playing.a + '"]'); if (b) b.textContent = 'Putar'; }
+    playing = null;
+  }
+  audio.addEventListener('ended', function () {
+    if (!playing) return; var p = playing, d = cache[p.n];
+    stopAudio(true);
+    if (chain && d && p.a < (d.ayat || []).length) play(p.n, p.a + 1); else chain = false;
+  });
   function showTafsir(n, a, box) {
     if (box.innerHTML) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="hint">Memuat tafsir…</div>';
-    window.QR_ISI.load('data-tafsir.bin').then(function (all) {
-      var txt = (all[n - 1] || [])[a - 1] || '';
-      box.innerHTML = txt ? '<div class="expl" style="white-space:pre-wrap">' + Q.esc(txt) + '</div><div class="hint">Tafsir Kementerian Agama RI (lewat quran-json, Rio Astamal), tersimpan di aplikasi.</div>' : '<div class="hint">Tafsir untuk ayat ini tidak ditemukan.</div>';
+    var key = 'tafsir' + n;
+    var p = cache[key] ? Promise.resolve(cache[key]) : getJSON(API + '/tafsir/' + n).then(function (d) { cache[key] = d; return d; });
+    p.then(function (d) {
+      var arr = (d && (d.tafsir || d.ayat)) || [], t = arr.filter(function (x) { return +(x.ayat || x.nomorAyat) === a; })[0];
+      var txt = t ? (t.teks || t.tafsir || t.text || '') : '';
+      box.innerHTML = txt ? '<div class="expl" style="white-space:pre-wrap">' + Q.esc(txt) + '</div><div class="hint">Tafsir Kemenag melalui equran.id.</div>' : '<div class="hint">Tafsir untuk ayat ini tidak ditemukan.</div>';
     }).catch(function (e) { box.innerHTML = '<div class="hint">Tafsir gagal dimuat (' + Q.esc(e.message) + ').</div>'; });
   }
 
   /* ---------- hafalan ---------- */
   var hz = {n: null, step: 0};
   function renderHafal(n) {
-    view.mode = 'hafal'; view.surah = n;
+    view.mode = 'hafal'; view.surah = n; stopAudio();
     var body = $('qBody'); body.innerHTML = '<div class="empty">Memuat…</div>';
     surahDetail(n).then(function (d) {
       var ayat = d.ayat || [], done = hafalCount(n);
@@ -141,7 +176,7 @@
         return '<div class="card' + (ok ? ' done' : '') + '" id="hf-' + a.nomorAyat + '">' + Q.head('Ayat ' + a.nomorAyat, 0, ok ? '<span class="mark">hafal</span>' : '') +
           (a.nomorAyat > 1 ? '<div class="hint">Sebelumnya: <span lang="ar" style="font-family:Amiri,serif;font-size:18px">' + Q.esc(String(ayat[a.nomorAyat - 2].teksArab).split(' ').slice(-4).join(' ')) + '</span></div>' : '') +
           '<button class="ar" lang="ar" data-reveal-ayat="1" style="filter:blur(9px);border:0;background:none;width:100%;cursor:pointer" aria-label="Buka ayat ' + a.nomorAyat + '">' + Q.esc(a.teksArab) + '</button>' +
-          '<div class="acts"><button class="act" data-hf="0" data-a="' + a.nomorAyat + '">Belum hafal</button><button class="act pri" data-hf="1" data-a="' + a.nomorAyat + '">Sudah hafal</button></div></div>';
+          '<div class="acts"><button class="act" data-play-h="' + a.nomorAyat + '">Dengar</button><button class="act" data-hf="0" data-a="' + a.nomorAyat + '">Belum hafal</button><button class="act pri" data-hf="1" data-a="' + a.nomorAyat + '">Sudah hafal</button></div></div>';
       }).join('');
       body.innerHTML = h; window.scrollTo(0, 0);
     }).catch(function (e) { body.innerHTML = '<div class="empty">Gagal memuat (' + Q.esc(e.message) + ').</div>'; });
@@ -162,9 +197,11 @@
     if (!e.target.closest('#v-quran')) return;
     var b;
     if ((b = e.target.closest('[data-open]'))) { renderRead(+b.dataset.open, b.dataset.ayat ? +b.dataset.ayat : 0); return; }
-    if ((b = e.target.closest('[data-back]'))) { view.mode = 'list'; renderList(); window.scrollTo(0, 0); return; }
+    if ((b = e.target.closest('[data-back]'))) { stopAudio(); view.mode = 'list'; renderList(); window.scrollTo(0, 0); return; }
     if ((b = e.target.closest('[data-qf]'))) { view.filter = b.dataset.qf; renderList(); return; }
     if ((b = e.target.closest('[data-tog]'))) { S[b.dataset.tog] = !S[b.dataset.tog]; Q.saveState(); var y = window.scrollY; renderRead(view.surah); setTimeout(function () { window.scrollTo(0, y); }, 300); return; }
+    if ((b = e.target.closest('[data-play]'))) { var a = +b.dataset.play; if (playing && playing.a === a) { stopAudio(); } else { chain = false; play(view.surah, a); } return; }
+    if ((b = e.target.closest('[data-chain]'))) { var cur = S.last && S.last.s === view.surah ? S.last.a : 1; chain = true; play(view.surah, cur); Q.toast('Memutar beruntun dari ayat ' + cur); return; }
     if ((b = e.target.closest('[data-tafsir]'))) { showTafsir(view.surah, +b.dataset.tafsir, b.closest('.card').querySelector('.tfs')); return; }
     if ((b = e.target.closest('[data-qcatat]'))) {
       var d = cache[view.surah], x = d && d.ayat[+b.dataset.qcatat - 1];
@@ -173,6 +210,7 @@
     }
     if ((b = e.target.closest('[data-hafal]'))) { renderHafal(+b.dataset.hafal); return; }
     if ((b = e.target.closest('[data-reveal-ayat]'))) { b.style.filter = 'none'; return; }
+    if ((b = e.target.closest('[data-play-h]'))) { play(view.surah, +b.dataset.playH); return; }
     if ((b = e.target.closest('[data-hf]'))) {
       var k = view.surah + ':' + b.dataset.a;
       if (b.dataset.hf === '1') { S.hafal[k] = 1; var dd = Q.day(); dd.hafal = (dd.hafal || 0) + 1; } else delete S.hafal[k];
@@ -192,6 +230,7 @@
   document.addEventListener('input', function (e) {
     if (e.target.id === 'qSearch') { view.q = e.target.value; clearTimeout(view.t); view.t = setTimeout(function () { var p = e.target.selectionStart; renderList(); var s = $('qSearch'); s.focus(); try { s.setSelectionRange(p, p); } catch (x) {} }, 250); }
   });
+  document.addEventListener('change', function (e) { if (e.target.id === 'qQari') { S.qari = e.target.value; Q.saveState(); stopAudio(); } });
 
   Q.onShow.quran = function () { if (view.mode === 'read' && view.surah) return; if (view.mode === 'hafal' && view.surah) return; renderList(); };
   Q.openQuranFilter = function (f) { view.filter = f; view.mode = 'list'; Q.show('quran'); };

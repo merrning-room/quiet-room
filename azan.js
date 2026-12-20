@@ -39,7 +39,8 @@
     var showCur = cur && !mk[cur.k] && st.shDis.indexOf(ck) < 0;
     var un = unmarked(cur);
     if (later && !live) { hide(); return; }
-    if (!showCur && !un.length) { hide(); return; }
+    var syk = Q.syukurPopupHTML ? Q.syukurPopupHTML() : '';
+    if (!showCur && !un.length && !syk) { hide(); return; }
     var h = '';
     if (showCur) {
       var fard = FARDHU.indexOf(cur.k) >= 0, info = cur.k === 'imsak';
@@ -49,6 +50,7 @@
         (fard ? '<button class="act" data-shlater="1">Nanti</button>' : '') + '<button class="act" data-shdis="' + ck + '">Tutup</button></div>';
     }
     if (un.length) h += '<div class="azun"><span class="hint" style="margin:0">Belum ditandai hari ini:</span> ' + un.map(function (p) { return '<button class="chip" data-shmark="' + dayKey(0) + ':' + p + '">✓ ' + NAMA[p] + '</button>'; }).join('') + (showCur ? '' : '<button class="chip" data-shdisall="1">Tutup</button>') + '</div>';
+    h += syk;
     var e = el(); e.innerHTML = h; e.classList.add('show');
     if (live && Q.chime) Q.chime();
   }

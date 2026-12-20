@@ -6,16 +6,16 @@
   /* ---------- isi bab ---------- */
   var BAB = {
     qaraa: {name: 'Qara\'a', items: [['shalat', 'Jadwal shalat', '8 waktu, lokasi, checklist'], ['quran', 'Al-Qur\'an', '114 surah, tafsir, audio'], ['hafalan', 'Hafalan', 'surah pilihanmu + kuis'], ['doa', 'Doa & dzikir', 'menurut waktu, Doaku'], ['k-shalat', 'Bacaan shalat', 'langkah demi langkah'], ['k-arbain', 'Hadis Arbain', '42 hadis'], ['k-kitab', 'Kitab hadis', '7 kitab'], ['k-sirah', 'Sirah Nabawiyah', 'kisah Nabi ﷺ']]},
-    belajar: {name: 'Belajar', items: [['english', 'Latihan English', 'TOEFL, kosakata, BBC 6 Minute'], ['info', 'Teknologi', 'berita teknologi terbaru'], ['berita', 'Berita', 'ANTARA terkini']]},
+    belajar: {name: 'Belajar', items: [['english', 'Latihan English', 'level, kosakata, TOEFL, BBC'], ['korea', 'Bahasa Korea', 'TOPIK: harian, mini & simulasi'], ['info', 'Teknologi', 'berita teknologi terbaru'], ['berita', 'Berita', 'ANTARA terkini']]},
     urusan: {name: 'Urusan', items: [['tugas', 'Tugas', 'kantor & pribadi, fokus'], ['belanja', 'Belanja', 'daftar, kalkulator, riwayat'], ['kalender', 'Kalender', 'libur, seragam, Hijriah']]},
-    pikiran: {name: 'Pikiran', items: [['pikiran', 'Lagi mikir apa?', 'tuang, pilah, timbang ulang'], ['mood', 'Mood', 'wajah, peta rasa, cuaca hati'], ['peta', 'Peta pikiran', 'peta & daftar'], ['sugesti', 'Sugesti diri', 'kalimat penguat untukmu'], ['notes', 'Catatan & tautan', 'yang kamu simpan'], ['ringkas', 'Ringkasan minggu', 'melihat ke belakang']]},
-    rehat: {name: 'Rehat', items: [['sudoku', 'Sudoku harian', 'mudah, sedang, sulit']]}
+    pikiran: {name: 'Pikiran', items: [['pikiran', 'Lagi mikir apa?', 'tuang, pilah, timbang ulang'], ['mood', 'Mood', 'wajah, peta rasa, cuaca hati'], ['peta', 'Peta pikiran', 'peta & daftar'], ['sugesti', 'Sugesti diri', 'kalimat penguat untukmu'], ['syukur', 'Syukur hari ini', '1–3 hal kecil, riwayat'], ['notes', 'Catatan & tautan', 'yang kamu simpan'], ['ringkas', 'Ringkasan minggu', 'melihat ke belakang']]},
+    rehat: {name: 'Rehat', items: [['sudoku', 'Sudoku harian', 'mudah, sedang, sulit'], ['kamar', 'Rapikan kamar', 'tata barang sesukamu, koleksi']]}
   };
   Q.BAB = BAB;
   function visible(sec) { return BAB[sec].items.filter(function (x) { return !st.ui.hide[x[0]]; }); }
   Q.babVisible = function (sec) { return visible(sec).length > 0; };
   function goItem(it) {
-    if (it === 'english') { Q.setFeedFilter('english'); Q.show('feed'); return; }
+    if (it === 'english') { if (Q.openEnglish) Q.openEnglish(); else { Q.setFeedFilter('english'); Q.show('feed'); } return; }
     if (it === 'info') { Q.setFeedFilter('tekno'); Q.show('feed'); return; }
     if (it === 'berita') { Q.setFeedFilter('info'); Q.show('feed'); return; }
     if (it === 'hafalan') { if (Q.openQuranFilter) Q.openQuranFilter('hafalan'); else Q.show('quran'); return; }
@@ -25,7 +25,7 @@
   Q.goItem = goItem;
   Q.paintToc = function (v) { var t = $('toc'); if (t) { t.hidden = true; t.innerHTML = ''; } document.body.dataset.sec = Q.sectionOf(v) || ''; if (Q.paintSlim) Q.paintSlim(v); };
   Q.openSection = function (sec) { if (sec === 'kerja') sec = 'urusan'; if (!BAB[sec]) return; if (sec === 'rehat' && visible('rehat').length === 1) { goItem(visible('rehat')[0][0]); return; } cur = sec; Q.show('bab'); };
-  var OF = {feed: 'belajar', shalat: 'qaraa', quran: 'qaraa', kajian: 'qaraa', dzikir: 'qaraa', doa: 'qaraa', baca: 'qaraa', pustaka: 'qaraa', tugas: 'urusan', fokus: 'urusan', belanja: 'urusan', kalender: 'urusan', pikiran: 'pikiran', mood: 'pikiran', peta: 'pikiran', sugesti: 'pikiran', notes: 'pikiran', ringkas: 'pikiran', sudoku: 'rehat'};
+  var OF = {feed: 'belajar', shalat: 'qaraa', quran: 'qaraa', kajian: 'qaraa', dzikir: 'qaraa', doa: 'qaraa', baca: 'qaraa', pustaka: 'qaraa', tugas: 'urusan', fokus: 'urusan', belanja: 'urusan', kalender: 'urusan', pikiran: 'pikiran', mood: 'pikiran', peta: 'pikiran', sugesti: 'pikiran', syukur: 'pikiran', notes: 'pikiran', ringkas: 'pikiran', sudoku: 'rehat', kamar: 'rehat', korea: 'belajar', enl: 'belajar'};
   Q.sectionOf = function (v) { if (v === 'bab') return cur; if (v === 'baca' && Q.bacaSection) return Q.bacaSection(); return OF[v] || null; };
 
   /* ---------- kartu bantu ---------- */
@@ -63,7 +63,9 @@
   }
   function belajar() {
     var t = Q.targets ? Q.targets() : [], en = t.filter(function (x) { return x[2] === 'feed'; })[0], items = Q.remoteItems ? Q.remoteItems() : [], h = '';
-    if (!st.ui.hide.english) h += card('Latihan hari ini', en ? esc(en[0]) : 'Latihan TOEFL', en && en[1] ? 'selesai, alhamdulillah' : 'satu sesi singkat', 'Mulai', 'item:english');
+    var es = Q.enSummary ? Q.enSummary() : null;
+    if (!st.ui.hide.english) h += es ? card('Latihan hari ini', esc(es[0]), esc(es[1]), 'Mulai', 'item:english') : card('Latihan hari ini', en ? esc(en[0]) : 'Latihan TOEFL', en && en[1] ? 'selesai, alhamdulillah' : 'satu sesi singkat', 'Mulai', 'item:english');
+    if (!st.ui.hide.korea && Q.koSummary) h += card('Bahasa Korea · 10 menit', 'Harian TOPIK I', esc(Q.koSummary()), 'Mulai', 'korea');
     var bbc = items.filter(function (x) { return x.cat === 'english'; })[0];
     if (bbc && !st.ui.hide.english) h += card('Dengarkan', esc(bbc.title), 'BBC 6 Minute English', 'Buka', 'item:english');
     var news = items.filter(function (x) { return x.cat === 'info' || x.cat === 'tekno'; }).slice(0, 3);
@@ -83,6 +85,7 @@
     var P = Q.pikiranItems ? Q.pikiranItems() : [], baru = P.filter(function (x) { return (x.bin || 'baru') === 'baru'; }).length, h = '';
     if (!st.ui.hide.pikiran) h += '<div class="sk"><div class="k">Lagi mikir apa sih?</div><textarea id="bbDump" rows="3" placeholder="Tulis saja, nanti dipilah."></textarea><div class="r"><span class="hint" style="margin:0">' + (baru ? baru + ' pikiran belum dipilah' : 'semua sudah dipilah') + '</span><button class="go" data-bbsave="1">Simpan</button></div></div>';
     if (!st.ui.hide.mood && Q.moodToday) { var md = Q.moodToday(); h += card('Mood hari ini', md.n ? 'Rata-rata ' + String(md.avg).replace('.', ',') + ' dari 5' : 'Belum dicatat', md.n ? md.n + ' catatan' : 'kapan saja, berkali-kali', 'Catat', 'mood'); }
+    if (!st.ui.hide.syukur && Q.syukurToday) { var sy = Q.syukurToday(); h += card('Syukur hari ini', sy.length ? esc(sy[0].t) : 'Apa yang kamu syukuri hari ini?', sy.length ? sy.length + ' hal tercatat' : '1–3 hal kecil, tidak wajib', sy.length ? 'Buka' : 'Isi', 'syukur'); }
     if (!st.ui.hide.sugesti && Q.sugestiToday) { var sg = Q.sugestiToday(); if (sg) h += card('Sugesti hari ini', '<span class="hl">' + esc(sg.text) + '</span>', '', 'Semua', 'sugesti'); }
     return h + toc('pikiran');
   }
@@ -132,11 +135,12 @@
   /* ---------- Jeda sejenak ---------- */
   var J = null;
   function jedaSteps() {
-    var C = window.QR_BANK || {}, voc = (C.vocab || []), v = voc.length ? voc[Math.floor(Math.random() * voc.length)] : null;
+    var C = window.QR_BANK || {}, voc = (Q.jedaVocab && Q.jedaVocab()) || (C.vocab || []), v = voc.length ? voc[Math.floor(Math.random() * voc.length)] : null;
     var ay = Q.coverAyatRandom ? Q.coverAyatRandom() : null, news = (Q.remoteItems ? Q.remoteItems() : []).filter(function (x) { return x.cat === 'info' || x.cat === 'tekno'; });
     var s = [{k: 'napas'}];
     if (v) s.push({k: 'kata', v: v});
     if (ay) s.push({k: 'ayat', v: ay});
+    var sj = Q.syukurRandom ? Q.syukurRandom(false) : null; if (sj) s.push({k: 'syukur', v: sj});
     if (news.length) s.push({k: 'berita', v: news[Math.floor(Math.random() * Math.min(10, news.length))]});
     s.push({k: 'selesai'}); return s;
   }
@@ -151,6 +155,7 @@
     if (s.k === 'napas') h += '<div class="jt">Tarik napas pelan…</div><div class="breath in" id="jBreath"></div><div class="hint" id="jBtxt">tiga kali, tanpa terburu-buru</div>';
     else if (s.k === 'kata') h += vocabHTML(s.v);
     else if (s.k === 'ayat') h += '<div class="jt">Satu ayat</div><div class="cvar" lang="ar" style="font-size:24px">' + esc(s.v.ar) + '</div><div class="jm">' + esc(s.v.id) + '</div><div class="hint">QS. ' + esc(s.v.name) + ': ' + esc(s.v.ref.split(':')[1]) + '</div>';
+    else if (s.k === 'syukur') h += '<div class="jt">Dari toples syukur</div><div class="jm"><span class="hl">' + esc(s.v.t) + '</span></div><div class="hint">' + esc(s.v.d) + '</div>';
     else if (s.k === 'berita') h += '<div class="jt">Satu berita</div><div class="jm"><b>' + esc(s.v.title) + '</b></div>' + (s.v.summary ? '<div class="hint">' + esc(String(s.v.summary).slice(0, 220)) + '</div>' : '') + '<a class="go plain" href="' + esc(s.v.link) + '" target="_blank" rel="noopener">Baca di sumbernya ›</a>';
     else { var d = Q.day(); h += '<div class="jt">Jeda selesai</div><div class="jm">Kamu memilih jeda yang bermanfaat' + (d.jeda > 1 ? ' — ' + d.jeda + ' kali hari ini' : '') + '. Kembali ke harimu dengan tenang.</div>'; }
     h += '</div><div class="acts" style="justify-content:center">' + (s.k === 'selesai' ? '<button class="act pri" data-jdone="1">Selesai</button>' : '<button class="act pri" data-jnext="1">' + (J.i === J.s.length - 2 ? 'Selesai' : 'Lanjut') + '</button>') + '</div>';

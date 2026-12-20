@@ -54,7 +54,7 @@
   function render() {
     var b = $('mdBody'); if (!b) return; var mode = M.mode || 'wajah', h = '';
     var ls = lowStreak();
-    if (ls.n >= 3 && M.dis !== ls.startKey) h += '<div class="card" style="border-style:dashed"><b>Beberapa hari ini terasa berat</b><div>Mau coba timbang ulang satu pikiran, atau bicara dengan orang yang kamu percaya? Kalau terus berlanjut, psikolog bisa membantu.</div><div class="acts"><button class="act pri" data-go="pikiran">Timbang ulang pikiran</button><button class="act" data-mdis="' + ls.startKey + '">Tutup</button></div></div>';
+    if (ls.n >= 3 && M.dis !== ls.startKey) h += '<div class="card" style="border-style:dashed"><b>Beberapa hari ini terasa berat</b><div>Mau coba timbang ulang satu pikiran, atau bicara dengan orang yang kamu percaya? Kalau terus berlanjut, psikolog bisa membantu.</div>' + (function () { var j = Q.syukurRandom ? Q.syukurRandom(false) : null; return j ? '<div class="hint" style="margin:6px 0 0">Dari toples syukurmu: <span class="hl">' + esc(j.t) + '</span></div>' : ''; })() + '<div class="acts"><button class="act pri" data-go="pikiran">Timbang ulang pikiran</button><button class="act" data-mdis="' + ls.startKey + '">Tutup</button></div></div>';
     var x = cur ? entry(cur) : null;
     if (x) h += detail(x);
     else {

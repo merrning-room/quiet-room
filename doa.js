@@ -54,7 +54,7 @@
       if (g.mine) return '<div class="toc"><div class="sec">Doaku</div>' + g.subs.map(function (s) { return '<div class="sub2">' + esc(s.sub) + '</div>' + s.list.map(rowHTML).join(''); }).join('') + '<div class="acts"><button class="act" data-dkadd="1">+ Tambah doaku</button></div></div>';
       return '<div class="toc"><div class="sec">' + esc(g.name) + '</div>' + g.list.map(rowHTML).join('') + '</div>';
     }).join('');
-    h += '<div class="toc"><div class="sec">Kumpulan lengkap</div><button class="tr" data-dzold="doa"><b>Cari di kumpulan doa</b><span>97 doa & dzikir, bisa dicari</span></button></div>';
+    h += '<div class="toc"><div class="sec">Kumpulan lengkap</div><button class="tr" data-dzold="doa"><b>Cari di kumpulan doa equran.id</b><span>ratusan doa, bisa dicari</span></button></div>';
     $('doaBody').innerHTML = h;
   }
   /* ---------- mode baca ---------- */

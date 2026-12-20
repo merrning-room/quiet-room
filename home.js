@@ -23,7 +23,7 @@
   }
   /* Kriteria Kemenag: Subuh 20°, Isya 18°, Ashar bayangan 1×, ihtiyat 2 menit, Imsak = Subuh − 10 menit. */
   function calcTimes(date, lat, lng) {
-    var tz = -new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).getTimezoneOffset() / 60, jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+    var tz = 7, jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
     function mid(t) { return fix(12 - sunPos(jd + t).eqt, 24); }
     function ang(a, t, ccw) { var s = sunPos(jd + t), T = acos((-sin(a) - sin(s.decl) * sin(lat)) / (cos(s.decl) * cos(lat))) / 15; return mid(t) + (ccw ? -T : T); }
     function asr(t) { var s = sunPos(jd + t); return ang(-acot(1 + tan(Math.abs(lat - s.decl))), t); }
@@ -37,57 +37,86 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   Q.calcTimes = calcTimes;
 
-  /* =================== lokasi (tanpa layanan luar) =================== */
+  /* =================== lokasi + jadwal resmi Kemenag =================== */
   var KEYS = ['imsak', 'subuh', 'terbit', 'dhuha', 'dzuhur', 'ashar', 'maghrib', 'isya'];
   var NAMES = {imsak: 'Imsak', subuh: 'Subuh', terbit: 'Terbit', dhuha: 'Dhuha', dzuhur: 'Zuhur', ashar: 'Asar', maghrib: 'Magrib', isya: 'Isya'};
   var WAJIB = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
   function km(a, b) { var dLat = (b.lat - a.lat) * D2R, dLng = (b.lng - a.lng) * D2R, x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * D2R) * Math.cos(b.lat * D2R) * Math.sin(dLng / 2) * Math.sin(dLng / 2); return 12742 * Math.asin(Math.sqrt(x)); }
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
   function norm(s) { return String(s || '').toLowerCase().replace(/^(kabupaten|kab\.?|kota)\s+/, '').replace(/[^a-z]/g, ''); }
 
   function locate(force) {
-    if (st.locSet.mode === 'manual') {
-      return kota().then(function (d) {
-        var f = cariKota(d, st.locSet.prov, st.locSet.kab || DEFAULT.kab);
-        st.loc = f ? {lat: f[1], lng: f[2], prov: f[3], kab: f[0], t: Date.now(), src: 'manual'} : Object.assign(def(), {t: Date.now()}); return st.loc;
-      }).catch(def);
-    }
+    if (st.locSet.mode === 'manual') { st.loc = st.loc || {}; st.loc.prov = st.locSet.prov; st.loc.kab = st.locSet.kab || DEFAULT.kab; st.loc.lat = st.loc.lat || DEFAULT.lat; st.loc.lng = st.loc.lng || DEFAULT.lng; st.loc.src = 'manual'; return Promise.resolve(st.loc); }
     if (!force && st.loc && st.loc.t && Date.now() - st.loc.t < 30 * 60e3) return Promise.resolve(st.loc);
     return new Promise(function (res) {
       if (!navigator.geolocation) return res(st.loc || def());
       navigator.geolocation.getCurrentPosition(function (p) {
-        var nl = {lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now(), src: 'gps', off: 1};
-        var moved = !st.loc || !st.loc.off || !st.loc.kab || !st.loc.lat || km(st.loc, nl) > 8;
+        var nl = {lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now(), src: 'gps'};
+        var moved = !st.loc || !st.loc.kab || !st.loc.lat || km(st.loc, nl) > 8;
         if (!moved) { st.loc.t = nl.t; st.loc.lat = nl.lat; st.loc.lng = nl.lng; st.loc.src = 'gps'; Q.saveState(); return res(st.loc); }
-        nearest(nl).then(function (g) { nl.prov = g.prov; nl.kab = g.kab; st.loc = nl; Q.saveState(); res(st.loc); })
+        reverse(nl).then(function (g) { nl.prov = g.prov; nl.kab = g.kab; st.loc = nl; Q.saveState(); res(st.loc); })
           .catch(function () { nl.prov = (st.loc && st.loc.prov) || ''; nl.kab = (st.loc && st.loc.kab) || ''; st.loc = nl; Q.saveState(); res(st.loc); });
       }, function () { res(st.loc || def()); }, {enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60e3});
     });
   }
   function def() { return {lat: DEFAULT.lat, lng: DEFAULT.lng, prov: DEFAULT.prov, kab: DEFAULT.kab, src: 'default'}; }
-  function kota() { return window.QR_ISI.load('data-kota.json'); }
-  function nearest(p) {
-    return kota().then(function (d) {
-      var best = null, bd = 1e9;
-      d.p.forEach(function (pr) { pr[1].forEach(function (k) { var x = km(p, {lat: k[1], lng: k[2]}); if (x < bd) { bd = x; best = {prov: pr[0], kab: k[0]}; } }); });
-      return bd < 300 ? best : {prov: '', kab: ''};
+  function reverse(p) {
+    return getJSON('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=id&lat=' + p.lat + '&lon=' + p.lng).then(function (j) {
+      var a = j.address || {};
+      return {prov: a.state || a.region || '', kab: a.county || a.city || a.regency || a.municipality || a.town || ''};
     });
   }
-  function cariKota(d, prov, kab) {
-    var n = norm(kab), isKota = /^kota\b/i.test(kab), all = [];
-    d.p.forEach(function (pr) { pr[1].forEach(function (k) { all.push([k[0], k[1], k[2], pr[0]]); }); });
-    var same = all.filter(function (k) { return k[3].toLowerCase() === String(prov).toLowerCase(); }); if (same.length) all = same;
-    var hit = all.filter(function (k) { return k[0] === kab; }); if (hit.length) return hit[0];
-    hit = all.filter(function (k) { return norm(k[0]) === n; });
-    return hit.filter(function (k) { return /^kota/i.test(k[0]) === isKota; })[0] || hit[0] || null;
+  // cocokkan nama ke daftar kab/kota Kemenag
+  function matchKab(prov, kab) {
+    var ck = 'quietroom.kabkota.' + prov;
+    var c = Q.readJSON(ck, null);
+    var p = c ? Promise.resolve(c) : getJSON('https://equran.id/api/v2/shalat/kabkota?provinsi=' + encodeURIComponent(prov)).then(function (j) { var arr = j.data || []; Q.writeJSON(ck, arr); return arr; });
+    return p.then(function (arr) {
+      var n = norm(kab), isKota = /^kota\b/i.test(kab), best = null;
+      arr.forEach(function (name) { if (norm(name) === n && (!best || (/^kota/i.test(name) === isKota))) best = name; });
+      if (!best) arr.forEach(function (name) { if (!best && n && norm(name).indexOf(n) >= 0) best = name; });
+      return best;
+    });
+  }
+  function official(loc, date) {
+    if (!loc || !loc.prov || !loc.kab) return Promise.resolve(null);
+    var y = date.getFullYear(), m = date.getMonth() + 1;
+    return matchKab(loc.prov, loc.kab).then(function (kab) {
+      if (!kab) return null;
+      var ck = 'quietroom.jadwal.' + loc.prov + '.' + kab + '.' + y + '-' + m, c = Q.readJSON(ck, null);
+      var p = c ? Promise.resolve(c) : getJSON('https://equran.id/api/v2/shalat?provinsi=' + encodeURIComponent(loc.prov) + '&kabkota=' + encodeURIComponent(kab) + '&bulan=' + m + '&tahun=' + y)
+        .then(function (j) { var d = j.data || {}; var out = {kab: d.kabkota || kab, prov: d.provinsi || loc.prov, jadwal: d.jadwal || []}; if (out.jadwal.length) Q.writeJSON(ck, out); return out; });
+      return p.then(function (o) {
+        var row = (o.jadwal || []).filter(function (r) { return +r.tanggal === date.getDate() || String(r.tanggal_lengkap || '').slice(-2) === pad(date.getDate()); })[0];
+        if (!row) return null; var t = {}; KEYS.forEach(function (k) { if (row[k]) t[k] = String(row[k]).slice(0, 5); });
+        return {kab: o.kab, times: t};
+      });
+    }).catch(function () { return null; });
   }
 
-  /* Jadwal sebulan (untuk file kalender), dihitung di HP. */
+  /* Jadwal sebulan (untuk file kalender): resmi Kemenag bila bisa diambil, kalau tidak dihitung di HP. */
+  function monthTable(loc, y, m) {
+    if (!loc || !loc.prov || !loc.kab) return Promise.resolve(null);
+    return matchKab(loc.prov, loc.kab).then(function (kab) {
+      if (!kab) return null;
+      var ck = 'quietroom.jadwal.' + loc.prov + '.' + kab + '.' + y + '-' + m, c = Q.readJSON(ck, null);
+      if (c) return c;
+      return getJSON('https://equran.id/api/v2/shalat?provinsi=' + encodeURIComponent(loc.prov) + '&kabkota=' + encodeURIComponent(kab) + '&bulan=' + m + '&tahun=' + y)
+        .then(function (j) { var d = j.data || {}; var out = {kab: d.kabkota || kab, prov: d.provinsi || loc.prov, jadwal: d.jadwal || []}; if (out.jadwal.length) Q.writeJSON(ck, out); return out; });
+    }).catch(function () { return null; });
+  }
   Q.monthPrayers = function (y, m) {
     return locate(false).then(function (loc) {
       loc = loc || def();
-        var n = new Date(y, m, 0).getDate(), days = [];
-        for (var d = 1; d <= n; d++) days.push({date: y + '-' + pad(m) + '-' + pad(d), times: calcTimes(new Date(y, m - 1, d), loc.lat, loc.lng)});
-        return {src: 'Dihitung di HP (kriteria Kemenag)', place: loc.kab || 'lokasimu', days: days};
+      return monthTable(loc, y, m).then(function (o) {
+        var n = new Date(y, m, 0).getDate(), days = [], ok = o && o.jadwal && o.jadwal.length;
+        for (var d = 1; d <= n; d++) {
+          var date = new Date(y, m - 1, d), t = calcTimes(date, loc.lat, loc.lng), row = ok ? o.jadwal.filter(function (r) { return +r.tanggal === d || String(r.tanggal_lengkap || '').slice(-2) === pad(d); })[0] : null;
+          if (row) KEYS.forEach(function (k) { if (row[k]) t[k] = String(row[k]).slice(0, 5); });
+          days.push({date: y + '-' + pad(m) + '-' + pad(d), times: t});
+        }
+        return {src: ok ? 'Jadwal resmi Kemenag' : 'Dihitung di HP (kriteria Kemenag)', place: ok ? o.kab : (loc.kab || 'lokasimu'), days: days};
+      });
     });
   };
   var today = {times: null, src: '', place: ''};
@@ -97,7 +126,11 @@
       loc = loc || def();
       today = {times: calcTimes(now, loc.lat, loc.lng), src: 'Dihitung di HP (kriteria Kemenag)', place: loc.kab ? loc.kab : 'lokasimu', loc: loc};
       paintPrayer();
-      return today;
+      return official(loc, now).then(function (o) {
+        if (o && o.times && o.times.subuh) { today.times = Object.assign({}, today.times, o.times); today.src = 'Jadwal resmi Kemenag · ' + o.kab; today.place = o.kab; }
+        else if (navigator.onLine === false) today.src += ' · offline';
+        paintPrayer(); return today;
+      });
     });
   }
   function toMin(hm) { var p = String(hm).split(':'); return (+p[0]) * 60 + (+p[1]); }
@@ -141,7 +174,7 @@
       }).join('') + '</div><div class="hint">' + esc(today.src) + '</div></div>';
     h += '<div class="card">' + Q.head('Lokasi', 1, '') + '<div class="body">' + (today.loc && today.loc.src === 'gps' ? 'Dari GPS HP: ' : today.loc && today.loc.src === 'manual' ? 'Diatur manual: ' : 'Bawaan (izin lokasi belum diberikan): ') + esc((today.loc && today.loc.kab) || '-') + (today.loc && today.loc.prov ? ', ' + esc(today.loc.prov) : '') + '</div>' +
       '<div class="acts"><button class="act pri" data-relocate="1">Perbarui lokasi</button><button class="act" data-go="set">Atur lokasi</button><button class="act" data-go="dzikir">Dzikir setelah shalat</button></div>' +
-      '<div class="hint">Waktu dihitung di HP dengan kriteria Kemenag (Subuh 20°, Isya 18°, ihtiyat 2 menit); lokasimu tidak dikirim ke mana pun. Bisa selisih beberapa menit dari jadwal resmi, jadi untuk imsak dan berbuka cocokkan dengan jadwal Kemenag atau azan setempat. Nama daerah adalah kabupaten/kota terdekat.</div></div>';
+      '<div class="hint">Jadwal resmi Kemenag diambil dari equran.id. Nama daerah dari koordinat dicari lewat OpenStreetMap (koordinat terkirim ke layanan itu). Tanpa internet, waktu dihitung di HP dan bisa selisih 1–2 menit.</div></div>';
     b.innerHTML = h;
   }
 
@@ -213,7 +246,7 @@
       '<div class="pagehead"><div class="brand">QUIET ROOM</div><div class="pgicons"><button class="iconbtn" data-go="prog" aria-label="Saya dan progres">' + IC.saya + '</button><button class="iconbtn" data-go="set" aria-label="Pengaturan">' + IC.set + '</button></div></div>' +
       '<h1 style="font-size:36px;margin-top:0">Hari ini</h1><div class="sub">' + esc(Q.longDate(d)) + (hj ? ' · ' + esc(hj) : '') + '</div>' +
       '<button class="card" data-go="sec:qaraa" style="margin-top:12px;border-style:dashed"><span class="hint" style="margin:0">Shalat berikutnya</span><span style="font-family:var(--title);font-size:30px;line-height:1.05"><span class="hl" data-next="1">…</span></span><span class="hint" style="margin:0" data-left="1"></span></button>' +
-      (sg ? '<button class="sgline" data-go="sugesti"><span>“' + esc(sg.text) + '”</span></button>' : '') +
+      (sg ? '<button class="sgline" data-go="sugesti"><span>“' + esc(sg.text) + '”</span></button>' : '') + (Q.syukurLineHTML ? Q.syukurLineHTML() : '') +
       '<div class="section" style="padding:14px 0 6px">Lagi mikir apa sih?</div>' +
       '<textarea id="jDump" rows="3" placeholder="Tulis saja, nanti dipilah."></textarea><div class="chips" style="margin-top:8px" id="jMood"></div>' +
       '<div class="acts" style="margin-top:8px"><button class="act pri" id="jSave">Simpan</button></div>' +
@@ -241,29 +274,18 @@
   }
 
   /* =================== pengaturan + cadangan =================== */
-  function isiPilihan(gantiProv) {
-    kota().then(function (d) {
-      var p = $('sProv'), k = $('sKab'); if (!p || !k) return;
-      var opt = function (x, on) { return '<option' + (on ? ' selected' : '') + '>' + esc(x) + '</option>'; };
-      if (!gantiProv) { var f = cariKota(d, st.locSet.prov, st.locSet.kab || DEFAULT.kab), pv = f ? f[3] : DEFAULT.prov; p.innerHTML = d.p.map(function (x) { return opt(x[0], x[0] === pv); }).join(''); }
-      var pr = d.p.filter(function (x) { return x[0] === p.value; })[0];
-      k.innerHTML = pr[1].map(function (x) { return opt(x[0], !gantiProv && f && x[0] === f[0]); }).join('');
-    });
-  }
-  document.addEventListener('change', function (e) { if (e.target.id === 'sProv') isiPilihan(true); });
   function renderSet() {
     var bk = st.backup, h = '';
     h += Q.bookSettingsHTML ? Q.bookSettingsHTML() : '';
     h += Q.hideSettingsHTML ? Q.hideSettingsHTML() : '';
     h += '<div class="card">' + Q.head('Lokasi jadwal shalat', 0, '') + '<div class="chips"><button class="chip' + (st.locSet.mode === 'gps' ? ' on' : '') + '" data-locmode="gps">Otomatis (GPS)</button><button class="chip' + (st.locSet.mode === 'manual' ? ' on' : '') + '" data-locmode="manual">Atur manual</button></div>' +
-      (st.locSet.mode === 'manual' ? '<label class="lbl" for="sProv" style="margin-top:8px">Provinsi</label><select id="sProv" class="pick"></select><label class="lbl" for="sKab" style="margin-top:8px">Kabupaten/kota</label><select id="sKab" class="pick"></select><div class="acts" style="margin-top:8px"><button class="act pri" id="sLocSave">Simpan lokasi</button></div>' : '<div class="hint">Lokasi diambil saat QR dibuka. Kalau izin ditolak, dipakai Sumedang.</div>') + '</div>';
+      (st.locSet.mode === 'manual' ? '<label class="lbl" for="sProv" style="margin-top:8px">Provinsi</label><input type="text" id="sProv" value="' + esc(st.locSet.prov) + '"><label class="lbl" for="sKab" style="margin-top:8px">Kabupaten/kota</label><input type="text" id="sKab" value="' + esc(st.locSet.kab || 'Sumedang') + '"><div class="acts" style="margin-top:8px"><button class="act pri" id="sLocSave">Simpan lokasi</button></div>' : '<div class="hint">Lokasi diambil saat QR dibuka. Kalau izin ditolak, dipakai Sumedang.</div>') + '</div>';
     h += '<div class="card">' + Q.head('Cadangan Google Drive', 0, '') +
       '<label class="lbl" for="sUrl">Alamat Apps Script (berakhiran /exec)</label><input type="url" id="sUrl" value="' + esc(st.script || '') + '" placeholder="https://script.google.com/macros/s/…/exec">' +
       '<label class="lbl" for="sTok" style="margin-top:8px">Kata sandi cadangan (sama dengan di Apps Script)</label><input type="text" id="sTok" value="' + esc(bk.token || '') + '" autocomplete="off" autocapitalize="off">' +
       '<div class="acts" style="margin-top:8px"><button class="act pri" id="sBackup">Simpan & cadangkan sekarang</button><button class="act" id="sRestore">Pulihkan dari Drive</button></div>' +
       '<div class="hint">' + (bk.lastOk ? 'Cadangan terakhir berhasil: ' + esc(Q.when(bk.lastOk)) + '. ' : 'Belum pernah dicadangkan. ') + (bk.msg ? esc(bk.msg) : '') + ' Cadangan otomatis berjalan sekali sehari saat QR dibuka; Drive menyimpan 7 cadangan terakhir.</div></div>';
     $('setBody').innerHTML = h;
-    if (st.locSet.mode === 'manual') isiPilihan();
   }
   function collect() {
     var data = {};
