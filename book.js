@@ -183,7 +183,7 @@
   };
   document.addEventListener('click', function (e) {
     var b;
-    if ((b = e.target.closest('[data-tema]'))) { st.ui.tema = b.dataset.tema; Q.saveState(); curTema = ''; applyTema(); if (Q.onShow.set) Q.onShow.set(); return; }
+    if ((b = e.target.closest('button[data-tema]'))) { if (!TEMA[b.dataset.tema] && b.dataset.tema !== 'auto') return; st.ui.tema = b.dataset.tema; Q.saveState(); curTema = ''; applyTema(); if (Q.onShow.set) Q.onShow.set(); return; }
     if ((b = e.target.closest('[data-sound]'))) { st.ui.sound = b.dataset.sound === '1'; Q.saveState(); if (Q.onShow.set) Q.onShow.set(); if (st.ui.sound) rustle(false); return; }
     if (e.target.closest('[data-soundtest]')) { var was = st.ui.sound; st.ui.sound = true; rustle(false); setTimeout(chime, 600); st.ui.sound = was; return; }
     if ((b = e.target.closest('[data-unmine]'))) { st.ui.coverMine = st.ui.coverMine.filter(function (r) { return r !== b.dataset.unmine; }); Q.saveState(); if (Q.onShow.set) Q.onShow.set(); return; }

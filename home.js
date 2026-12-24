@@ -282,7 +282,7 @@
       (st.locSet.mode === 'manual' ? '<label class="lbl" for="sProv" style="margin-top:8px">Provinsi</label><input type="text" id="sProv" value="' + esc(st.locSet.prov) + '"><label class="lbl" for="sKab" style="margin-top:8px">Kabupaten/kota</label><input type="text" id="sKab" value="' + esc(st.locSet.kab || 'Sumedang') + '"><div class="acts" style="margin-top:8px"><button class="act pri" id="sLocSave">Simpan lokasi</button></div>' : '<div class="hint">Lokasi diambil saat QR dibuka. Kalau izin ditolak, dipakai Sumedang.</div>') + '</div>';
     h += '<div class="card">' + Q.head('Cadangan Google Drive', 0, '') +
       '<label class="lbl" for="sUrl">Alamat Apps Script (berakhiran /exec)</label><input type="url" id="sUrl" value="' + esc(st.script || '') + '" placeholder="https://script.google.com/macros/s/…/exec">' +
-      '<label class="lbl" for="sTok" style="margin-top:8px">Kata sandi cadangan (sama dengan di Apps Script)</label><input type="text" id="sTok" value="' + esc(bk.token || '') + '" autocomplete="off" autocapitalize="off">' +
+      '<label class="lbl" for="sTok" style="margin-top:8px">Kata sandi cadangan (sama dengan di Apps Script)</label><div class="acts" style="margin-top:0;align-items:center"><input type="password" id="sTok" value="' + esc(bk.token || '') + '" autocomplete="new-password" autocapitalize="off" spellcheck="false" style="flex:1"><button class="act" type="button" data-showtok="1" aria-label="Lihat atau sembunyikan kata sandi">Lihat</button></div>' +
       '<div class="acts" style="margin-top:8px"><button class="act pri" id="sBackup">Simpan & cadangkan sekarang</button><button class="act" id="sRestore">Pulihkan dari Drive</button></div>' +
       '<div class="hint">' + (bk.lastOk ? 'Cadangan terakhir berhasil: ' + esc(Q.when(bk.lastOk)) + '. ' : 'Belum pernah dicadangkan. ') + (bk.msg ? esc(bk.msg) : '') + ' Cadangan otomatis berjalan sekali sehari saat QR dibuka; Drive menyimpan 7 cadangan terakhir.</div></div>';
     $('setBody').innerHTML = h;
@@ -336,6 +336,7 @@
     if ((b = e.target.closest('[data-relocate]'))) { b.textContent = 'Mencari lokasi…'; refreshTimes(true).then(function () { renderShalat(); }); return; }
     if ((b = e.target.closest('[data-theme]'))) { st.ui.theme = b.dataset.theme; Q.saveState(); renderSet(); Q.toast('Tema beranda: ' + b.textContent); return; }
     if ((b = e.target.closest('[data-locmode]'))) { st.locSet.mode = b.dataset.locmode; Q.saveState(); renderSet(); if (st.locSet.mode === 'gps') refreshTimes(true); return; }
+    if ((b = e.target.closest('[data-showtok]'))) { var tk = $('sTok'); if (tk) { var show = tk.type === 'password'; tk.type = show ? 'text' : 'password'; b.textContent = show ? 'Sembunyikan' : 'Lihat'; } return; }
     if (e.target.id === 'sLocSave') { st.locSet.prov = $('sProv').value.trim() || 'Jawa Barat'; st.locSet.kab = $('sKab').value.trim() || 'Sumedang'; st.loc = null; Q.saveState(); refreshTimes(true); Q.toast('Lokasi disimpan'); return; }
     if (e.target.id === 'sBackup') { st.script = $('sUrl').value.trim(); st.backup.token = $('sTok').value.trim(); Q.saveState(); backup(true); return; }
     if (e.target.id === 'sRestore') { st.script = $('sUrl').value.trim(); st.backup.token = $('sTok').value.trim(); Q.saveState(); restore(); return; }

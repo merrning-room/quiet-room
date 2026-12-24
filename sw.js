@@ -1,5 +1,5 @@
 // Quiet Room — service worker: kerangka aplikasi + data Al-Qur'an/hadits tersimpan agar bisa dibuka tanpa internet.
-const CACHE = 'quiet-room-v15';
+const CACHE = 'quiet-room-v16';
 const DATA = 'quiet-room-data-v1';
 const SHELL = ['./', './index.html', './content.js', './dzikir.js', './kajian-data.js', './quran.js', './kajian.js', './pikiran.js', './home.js', './tahap2.js', './sudoku.js', './azan.js', './mood.js', './peta.js', './belanja.js', './book.js', './bab.js', './doa.js', './sugesti.js', './syukur.js', './kamar.js', './enlevel-data.js', './enlevel.js', './korea-data.js', './korea-sim.js', './korea.js',
   './kamar/kamar1.webp', './kamar/buku.webp', './kamar/bantal.webp', './kamar/gelas.webp', './kamar/baju.webp', './kamar/sajadah.webp', './kamar/jam.webp', './kamar/tanaman.webp', './kamar/mukena.webp',
